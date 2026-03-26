@@ -1,0 +1,62 @@
+package com.jorge.testingandroid.productList.data.repository
+
+import com.jorge.testingandroid.core.domain.coroutines.DispatchersProvider
+import com.jorge.testingandroid.productList.data.local.LocalDataSource
+import com.jorge.testingandroid.productList.data.mappers.toDomain
+import com.jorge.testingandroid.productList.data.mappers.toEntity
+import com.jorge.testingandroid.productList.data.remote.RemoteDataSource
+import com.jorge.testingandroid.productList.domain.repository.ProductRepository
+import com.jorge.testingandroid.productList.domain.model.DomainProduct
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.withContext
+import javax.inject.Inject
+
+class ProductRepositoryImpl @Inject constructor(
+    val remoteDataSource: RemoteDataSource,
+    val localDataSource: LocalDataSource,
+    val dispatchers: DispatchersProvider
+) : ProductRepository {
+    private val refreshScope = CoroutineScope(SupervisorJob() + dispatchers.io)
+    private val refreshMutex = Mutex()
+
+    override fun getProducts(): Flow<List<DomainProduct>> {
+        return localDataSource.getProducts()
+            .map { entities -> entities.mapNotNull { it.toDomain() } }
+            .onStart {
+                refreshScope.launch {
+                    if (!refreshMutex.tryLock()) return@launch
+                    try {
+                        refreshProducts()
+                    } catch (e: Exception) {
+
+                    } finally {
+                        refreshMutex.unlock()
+                    }
+                }
+            }
+            .catch {
+                //Log para poder traquetear el error
+            }
+    }
+
+    override fun getProductById(productId: String): Flow<DomainProduct?> {
+        TODO("Not yet implemented")
+    }
+
+    override suspend fun refreshProducts() {
+        withContext(dispatchers.io) {
+            val product = remoteDataSource.getProduct().getOrThrow()
+            val productEntity = product.map { productResponse ->
+                productResponse.toEntity()
+            }
+            localDataSource.saveProducts(productEntity)
+        }
+    }
+}

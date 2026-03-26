@@ -8,13 +8,14 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
+import com.jorge.testingandroid.productList.presentation.ProductListScreen
 
 @Composable
 fun NavGraph() {
-    val backStack: NavBackStack<NavKey> = rememberNavBackStack(Screen.Card)
+    val backStack: NavBackStack<NavKey> = rememberNavBackStack(Screen.ProductList)
     val entries = entryProvider<NavKey> {
         entry<Screen.ProductList> {
-            Text(text = "ProductList", fontSize = 30.sp)
+            ProductListScreen()
         }
         entry<Screen.Card> { Text(text = "Card", fontSize = 30.sp) }
         entry<Screen.Setting> { Text(text = "Setting", fontSize = 30.sp) }
