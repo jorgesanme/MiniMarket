@@ -28,7 +28,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.jorge.testingandroid.productList.domain.model.SortOption
 import com.jorge.testingandroid.productList.presentation.ProductListUiState.Success
+import com.jorge.testingandroid.productList.presentation.components.FiltersMenu
 
 @Composable
 fun ProductListScreen(
@@ -59,7 +61,12 @@ fun ProductListScreen(
             }
 
             is Success -> {
-                SuccessContainer(paddingValues, state)
+                SuccessContainer(
+                    paddingValues,
+                    state,
+                    setCategorySelected = {  productListViewModel.setCategorySelected() },
+                    onSortSelected = {  productListViewModel.setOrdesSelected() }
+                )
             }
         }
     }
@@ -89,18 +96,30 @@ fun ErrorContainer(paddingValues: PaddingValues, message: String) {
 }
 
 @Composable
-fun SuccessContainer(paddingValues: PaddingValues, state: Success) {
+fun SuccessContainer(
+    paddingValues: PaddingValues,
+    state: Success,
+    setCategorySelected: (String?) -> Unit,
+    onSortSelected: (SortOption?) -> Unit,
+) {
     Box(
         Modifier
             .fillMaxSize()
             .padding(paddingValues), contentAlignment = Alignment.Center
     ) {
+
         Column(
             Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            LazyColumn() {
+            FiltersMenu(
+                state = state,
+                onCategorySelected = { category -> setCategorySelected(category) },
+                onSortSelected = { sortOption -> onSortSelected(sortOption) }
+            )
+
+            LazyColumn {
                 items(state.products) { product ->
                     Box(
                         Modifier
@@ -110,15 +129,19 @@ fun SuccessContainer(paddingValues: PaddingValues, state: Success) {
                         contentAlignment = Alignment.Center
                     ) {
                         Column(
-                            modifier = Modifier.fillMaxWidth().padding(4.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(4.dp),
                             verticalArrangement = Arrangement.Center,
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Text(text = product.name)
+                            Text(text = product.name, fontSize = 20.sp, color = Color.Black)
                             HorizontalDivider(
                                 thickness = 1.dp, modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(8.dp)
+                                    .padding(8.dp),
+                                color = Color.White
+
                             )
                         }
                     }

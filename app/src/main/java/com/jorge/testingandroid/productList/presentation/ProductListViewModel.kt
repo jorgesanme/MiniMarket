@@ -2,6 +2,7 @@ package com.jorge.testingandroid.productList.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.jorge.testingandroid.productList.domain.model.SortOption
 import com.jorge.testingandroid.productList.domain.usecase.GetProductsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
@@ -14,6 +15,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.launch
 
 @HiltViewModel
 class ProductListViewModel @Inject constructor(
@@ -35,12 +37,28 @@ class ProductListViewModel @Inject constructor(
                 _uiState.value = ProductListUiState.Loading
             }
             .onEach { products ->
-                _uiState.value = ProductListUiState.Success(products)
+                val categories = products.map { it.category }.distinct().sorted()
+                _uiState.value = ProductListUiState.Success(
+                    products = products,
+                    categories = categories,
+                    selectedCategory = null,
+                    sortOption = SortOption.NONE
+                )
             }
             .catch {error->
                 _uiState.value = ProductListUiState.Error(error.message ?: "Error desconocido")
             }
             .launchIn(viewModelScope)
+
+    }
+
+    fun setCategorySelected() {
+        viewModelScope.launch {
+            //llamar al settingRepository & guardar category
+        }
+    }
+    fun setOrdesSelected(){
+        // llamar al settingRepository & guardar sortOption
 
     }
 }
