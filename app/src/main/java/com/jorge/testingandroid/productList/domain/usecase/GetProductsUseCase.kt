@@ -4,6 +4,7 @@ package com.jorge.testingandroid.productList.domain.usecase
 import com.jorge.testingandroid.productList.domain.model.ProductWithPromotions
 import com.jorge.testingandroid.productList.domain.repository.ProductRepository
 import com.jorge.testingandroid.productList.domain.repository.PromotionRepository
+import com.jorge.testingandroid.productList.domain.repository.SettingsRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import java.time.Instant
@@ -12,18 +13,26 @@ import javax.inject.Inject
 class GetProductsUseCase @Inject constructor(
     private val productRepository: ProductRepository,
     private val promotionRepository: PromotionRepository,
-    private val getPromotionForProductUseCase: GetPromotionForProductUseCase
+    private val getPromotionForProductUseCase: GetPromotionForProductUseCase,
+    private val settingsRepository: SettingsRepository
 ) {
     operator fun invoke(): Flow<List<ProductWithPromotions>> {
         return combine(
             productRepository.getProducts(),
-            promotionRepository.getActivePromotions()
-        ) { products, promotions ->
+            promotionRepository.getActivePromotions(),
+            settingsRepository.inStock,
+        ) { products, promotions, inStockOnly ->
             val now = Instant.now()
             val activePromotions = promotions.filter {
                 it.starTime <= now && it.endTime >= now
             }
-            products.map {
+            val filteredProducts = if (inStockOnly) {
+                products.filter { it.stock > 0 }
+            } else {
+                products
+            }
+
+            filteredProducts.map {
                 val promotion = getPromotionForProductUseCase(it, activePromotions)
                 ProductWithPromotions(product = it, promotions = promotion)
             }

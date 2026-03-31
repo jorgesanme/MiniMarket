@@ -42,7 +42,7 @@ fun ProductListScreen(
 ) {
     val uiState by productListViewModel.uiState.collectAsStateWithLifecycle()
     val snackBarHostState = remember { SnackbarHostState() }
-    val isFilterVisible by productListViewModel.isFilterVisible.collectAsStateWithLifecycle()
+    val isFilterVisible by productListViewModel.filterVisibility.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
         productListViewModel.events.collect { event ->
@@ -78,8 +78,8 @@ fun ProductListScreen(
                 SuccessContainer(
                     paddingValues,
                     state,
-                    setCategorySelected = { productListViewModel.setCategorySelected() },
-                    onSortSelected = { productListViewModel.setOrdesSelected() },
+                    setCategorySelected = { productListViewModel.setCategorySelected(it)},
+                    onSortSelected = {productListViewModel.setOrdesSelected(it ?: SortOption.NONE)},
                     isFilterVisible
                 )
             }
@@ -168,12 +168,10 @@ fun SuccessContainer(
             } else {
                 LazyColumn {
                     items(state.products) { item ->
-                        ProductItem( item = item, onClick = {})
+                        ProductItem(item = item, onClick = {})
                     }
                 }
-
             }
-
         }
     }
 }

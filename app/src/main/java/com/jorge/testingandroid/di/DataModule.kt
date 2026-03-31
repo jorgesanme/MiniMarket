@@ -1,6 +1,9 @@
 package com.jorge.testingandroid.di
 
 import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.preferencesDataStore
 import androidx.room.Room
 import com.jorge.testingandroid.core.data.coroutines.DefaultDispatchersProvider
 import com.jorge.testingandroid.core.domain.coroutines.DispatchersProvider
@@ -8,7 +11,9 @@ import com.jorge.testingandroid.productList.data.local.database.MarketDatabase
 import com.jorge.testingandroid.productList.data.local.database.dao.ProductDao
 import com.jorge.testingandroid.productList.data.local.database.dao.PromotionDao
 import com.jorge.testingandroid.productList.data.repository.ProductRepositoryImpl
+import com.jorge.testingandroid.productList.data.repository.SettingsRepositoryImpl
 import com.jorge.testingandroid.productList.domain.repository.ProductRepository
+import com.jorge.testingandroid.productList.domain.repository.SettingsRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -16,14 +21,15 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
+private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 @Module
 @InstallIn(SingletonComponent::class)
 object DataModule {
 
     @Provides
     @Singleton
-    fun provideDispatchersProvider(defaultDispatchersProvider: DefaultDispatchersProvider): DispatchersProvider{
-        return  defaultDispatchersProvider
+    fun provideDispatchersProvider(defaultDispatchersProvider: DefaultDispatchersProvider): DispatchersProvider {
+        return defaultDispatchersProvider
     }
 
     @Provides
@@ -46,5 +52,15 @@ object DataModule {
         return Room.databaseBuilder(context, MarketDatabase::class.java, "market-db").build()
     }
 
+    @Provides
+    @Singleton
+    fun provideDataStore(@ApplicationContext context: Context): DataStore<Preferences>{
+        return context.dataStore
+    }
 
+    @Provides
+    @Singleton
+    fun provideSettingsRepository(settingsRepositoryImpl: SettingsRepositoryImpl): SettingsRepository {
+        return settingsRepositoryImpl
+    }
 }
