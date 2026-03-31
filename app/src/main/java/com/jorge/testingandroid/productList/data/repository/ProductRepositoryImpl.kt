@@ -19,15 +19,15 @@ import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 class ProductRepositoryImpl @Inject constructor(
-    val remoteDataSource: RemoteDataSource,
-    val localDataSource: LocalDataSource,
-    val dispatchers: DispatchersProvider
+    private val remoteDataSource: RemoteDataSource,
+    private val localDataSource: LocalDataSource,
+    private val dispatchers: DispatchersProvider
 ) : ProductRepository {
     private val refreshScope = CoroutineScope(SupervisorJob() + dispatchers.io)
     private val refreshMutex = Mutex()
 
     override fun getProducts(): Flow<List<DomainProduct>> {
-        return localDataSource.getProducts()
+        return localDataSource.getAllProducts()
             .map { entities -> entities.mapNotNull { it.toDomain() } }
             .onStart {
                 refreshScope.launch {

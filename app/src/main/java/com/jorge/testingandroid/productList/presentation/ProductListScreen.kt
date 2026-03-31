@@ -1,18 +1,20 @@
 package com.jorge.testingandroid.productList.presentation
 
-import androidx.compose.foundation.background
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -31,6 +33,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jorge.testingandroid.productList.domain.model.SortOption
 import com.jorge.testingandroid.productList.presentation.ProductListUiState.Success
 import com.jorge.testingandroid.productList.presentation.components.FiltersMenu
+import com.jorge.testingandroid.productList.presentation.components.HomeTopAppBar
+import com.jorge.testingandroid.productList.presentation.components.ProductItem
 
 @Composable
 fun ProductListScreen(
@@ -38,6 +42,7 @@ fun ProductListScreen(
 ) {
     val uiState by productListViewModel.uiState.collectAsStateWithLifecycle()
     val snackBarHostState = remember { SnackbarHostState() }
+    val isFilterVisible by productListViewModel.isFilterVisible.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
         productListViewModel.events.collect { event ->
@@ -49,7 +54,16 @@ fun ProductListScreen(
         }
     }
     Scaffold(
-        snackbarHost = { SnackbarHost(snackBarHostState) }
+        snackbarHost = { SnackbarHost(snackBarHostState) },
+        topBar = {
+            HomeTopAppBar(
+                isFilterVisible = isFilterVisible,
+                onFilterSelected = { showFilters ->
+                    productListViewModel.setFilterVisible(showFilters)
+                },
+                onSettingsSelected = { /*TODO*/ }
+            )
+        }
     ) { paddingValues ->
         when (val state = uiState) {
             is ProductListUiState.Error -> {
@@ -64,8 +78,9 @@ fun ProductListScreen(
                 SuccessContainer(
                     paddingValues,
                     state,
-                    setCategorySelected = {  productListViewModel.setCategorySelected() },
-                    onSortSelected = {  productListViewModel.setOrdesSelected() }
+                    setCategorySelected = { productListViewModel.setCategorySelected() },
+                    onSortSelected = { productListViewModel.setOrdesSelected() },
+                    isFilterVisible
                 )
             }
         }
@@ -77,7 +92,7 @@ fun LoadingContainer(paddingValues: PaddingValues) {
     Box(
         Modifier
             .fillMaxSize()
-            .padding(paddingValues), contentAlignment = Alignment.Center
+            .padding(), contentAlignment = Alignment.Center
     ) {
         CircularProgressIndicator()
     }
@@ -101,52 +116,65 @@ fun SuccessContainer(
     state: Success,
     setCategorySelected: (String?) -> Unit,
     onSortSelected: (SortOption?) -> Unit,
+    isFilterVisible: Boolean
 ) {
     Box(
         Modifier
             .fillMaxSize()
-            .padding(paddingValues), contentAlignment = Alignment.Center
+            .padding(), contentAlignment = Alignment.Center
     ) {
-
         Column(
             Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            FiltersMenu(
-                state = state,
-                onCategorySelected = { category -> setCategorySelected(category) },
-                onSortSelected = { sortOption -> onSortSelected(sortOption) }
+            AnimatedVisibility(
+                visible = isFilterVisible,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut()
+            ) {
+                FiltersMenu(
+                    state = state,
+                    onCategorySelected = { category -> setCategorySelected(category) },
+                    onSortSelected = { sortOption -> onSortSelected(sortOption) }
+                )
+            }
+            Text(
+                text = "${state.products.size} Productos",
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.secondary
             )
-
-            LazyColumn {
-                items(state.products) { product ->
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .height(50.dp)
-                            .background(Color.Red),
-                        contentAlignment = Alignment.Center
+            if (state.products.isEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(32.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(4.dp),
-                            verticalArrangement = Arrangement.Center,
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text(text = product.name, fontSize = 20.sp, color = Color.Black)
-                            HorizontalDivider(
-                                thickness = 1.dp, modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(8.dp),
-                                color = Color.White
-
-                            )
-                        }
+                        Text(text = "🔍", style = MaterialTheme.typography.displayMedium)
+                        Text(
+                            text = "No hay productos disponibles",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.tertiary
+                        )
                     }
                 }
+
+            } else {
+                LazyColumn {
+                    items(state.products) { item ->
+                        ProductItem( item = item, onClick = {})
+                    }
+                }
+
             }
+
         }
     }
 }
+

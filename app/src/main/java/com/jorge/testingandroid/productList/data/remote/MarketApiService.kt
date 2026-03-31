@@ -5,9 +5,9 @@ import com.jorge.testingandroid.productList.data.remote.response.PromotionsRespo
 import retrofit2.http.GET
 
 interface MarketApiService {
-    @GET("data/products.json")
+    @GET("products.json")
     suspend fun getProducts(): ProductsResponse
 
-    @GET("data/promotions.json")
+    @GET("promotions.json")
     suspend fun getPromotions(): PromotionsResponse
 }

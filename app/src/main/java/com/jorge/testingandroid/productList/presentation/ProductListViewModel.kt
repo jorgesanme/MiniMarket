@@ -27,6 +27,9 @@ class ProductListViewModel @Inject constructor(
     private val _events = MutableSharedFlow<ProductListEvent>(extraBufferCapacity = 1)
     val events: SharedFlow<ProductListEvent> = _events
 
+    private val _isFilterVisible = MutableStateFlow<Boolean>(true)
+    val isFilterVisible: StateFlow<Boolean> = _isFilterVisible.asStateFlow()
+
     init {
         loadProducts()
     }
@@ -36,10 +39,10 @@ class ProductListViewModel @Inject constructor(
             .onStart {
                 _uiState.value = ProductListUiState.Loading
             }
-            .onEach { products ->
-                val categories = products.map { it.category }.distinct().sorted()
+            .onEach { productWithPromotions ->
+                val categories = productWithPromotions.map { it.product.category }.distinct().sorted()
                 _uiState.value = ProductListUiState.Success(
-                    products = products,
+                    products = productWithPromotions,
                     categories = categories,
                     selectedCategory = null,
                     sortOption = SortOption.NONE
@@ -59,6 +62,10 @@ class ProductListViewModel @Inject constructor(
     }
     fun setOrdesSelected(){
         // llamar al settingRepository & guardar sortOption
+
+    }
+    fun setFilterVisible(showFilters: Boolean) {
+        _isFilterVisible.value = showFilters
 
     }
 }
