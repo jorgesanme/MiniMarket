@@ -1,5 +1,6 @@
 package com.jorge.testingandroid.productList.data.repository
 
+import android.util.Log
 import com.jorge.testingandroid.core.domain.coroutines.DispatchersProvider
 import com.jorge.testingandroid.productList.data.local.LocalDataSource
 import com.jorge.testingandroid.productList.data.mappers.toDomain
@@ -47,7 +48,11 @@ class ProductRepositoryImpl @Inject constructor(
     }
 
     override fun getProductById(productId: String): Flow<DomainProduct?> {
-        TODO("Not yet implemented")
+        return localDataSource.getProductById(productId)
+            .map {product -> product?.toDomain()}
+            .catch { e ->
+                Log.e("ProductRepositoryImpl", "Error al obtener el producto por ID", e)
+            }
     }
 
     override suspend fun refreshProducts() {

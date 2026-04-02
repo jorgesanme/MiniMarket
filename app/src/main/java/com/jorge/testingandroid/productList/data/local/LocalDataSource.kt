@@ -12,8 +12,8 @@ class LocalDataSource @Inject constructor(
     private val promotionDao: PromotionDao
 ) {
     fun getAllProducts(): Flow<List<ProductEntity>> = productDao.getAllProducts()
+    fun getProductById(productId: String): Flow<ProductEntity?> = productDao.getProductById(productId)
     fun getAllPromotions(): Flow<List<PromotionEntity>> = promotionDao.getAllPromotions()
-    fun getProductById(productId: String): Flow<ProductEntity> = productDao.getProductById(productId)
     suspend fun saveProducts(productEntity: List<ProductEntity>) {
         productDao.replaceAll(productEntity)
     }

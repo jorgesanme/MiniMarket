@@ -1,0 +1,223 @@
+package com.jorge.testingandroid.settings.presentation
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontWeight.Companion.Bold
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.jorge.testingandroid.core.domain.model.ThemeMode
+import com.jorge.testingandroid.core.presentation.components.MarketTopAppBar
+
+
+@Preview
+@Composable
+fun SettingsScreen(
+    onBack: () -> Unit = {},
+    settingsViewModel: SettingsViewModel = hiltViewModel()
+) {
+
+    val uiState by settingsViewModel.uiState.collectAsStateWithLifecycle()
+
+    Scaffold(
+        topBar = {
+            MarketTopAppBar(
+                modifier = Modifier,
+                title = "Ajustes",
+                onBackSelected = { onBack() }
+            )
+        }
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                elevation = CardDefaults.cardElevation(8.dp),
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Column(
+                    Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Info,
+                            contentDescription = "",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Text(
+                            text = "Filtros y visualización",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                    HorizontalDivider()
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+
+                    ) {
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                text = "Solo Productos en Stock",
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = Bold
+                            )
+                            Text(
+                                modifier = Modifier,
+                                text = "Muestra solo productos diponibles",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = uiState.inStockOnly,
+                            onCheckedChange = {it-> settingsViewModel.setInStockOnly(it) }
+                        )
+                    }
+                    HorizontalDivider()
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+
+                    ) {
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                text = "Mostrar impuesto incluido",
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = Bold
+                            )
+                            Text(
+                                modifier = Modifier,
+                                text = "Incluir precios con impuesto incluido",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = false,
+                            onCheckedChange = {}
+
+                        )
+                    }
+
+
+                }
+            }
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                elevation = CardDefaults.cardElevation(8.dp),
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Column(
+                    Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.DarkMode,
+                            contentDescription = "",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Text(
+                            text = "Apariencia",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                    HorizontalDivider()
+
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            text = "Tema de la App",
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = Bold
+                        )
+                        Text(
+                            modifier = Modifier,
+                            text = "Elige entre modo oscuro, claro o seguir el  del sistema",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        SingleChoiceSegmentedButtonRow(
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            SegmentedButton(
+                                shape = SegmentedButtonDefaults.itemShape(0, 3),
+                                onClick = {settingsViewModel.setThemeMode(ThemeMode.SYSTEM)},
+                                selected = uiState.themeMode == ThemeMode.SYSTEM,
+                                label = {Text("Sistema")}
+                            )
+                            SegmentedButton(
+                                shape = SegmentedButtonDefaults.itemShape(1, 3),
+                                onClick = {settingsViewModel.setThemeMode(ThemeMode.DARK)},
+                                selected = uiState.themeMode == ThemeMode.DARK,
+                                label = {Text("Oscuro")}
+                            )
+                            SegmentedButton(
+                                shape = SegmentedButtonDefaults.itemShape(2, 3),
+                                onClick = {settingsViewModel.setThemeMode(ThemeMode.LIGHT)},
+                                selected = uiState.themeMode == ThemeMode.LIGHT,
+                                label = {Text("Claro")}
+                            )
+                        }
+                    }
+
+                }
+            }
+
+        }
+
+
+    }
+}

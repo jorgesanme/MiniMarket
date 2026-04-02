@@ -38,7 +38,9 @@ import com.jorge.testingandroid.productList.presentation.components.ProductItem
 
 @Composable
 fun ProductListScreen(
-    productListViewModel: ProductListViewModel = hiltViewModel()
+    productListViewModel: ProductListViewModel = hiltViewModel(),
+    navigateToSettings: () -> Unit,
+    navigateToDetail: (String) -> Unit
 ) {
     val uiState by productListViewModel.uiState.collectAsStateWithLifecycle()
     val snackBarHostState = remember { SnackbarHostState() }
@@ -61,7 +63,7 @@ fun ProductListScreen(
                 onFilterSelected = { showFilters ->
                     productListViewModel.setFilterVisible(showFilters)
                 },
-                onSettingsSelected = { /*TODO*/ }
+                onSettingsSelected = { navigateToSettings() }
             )
         }
     ) { paddingValues ->
@@ -80,6 +82,7 @@ fun ProductListScreen(
                     state,
                     setCategorySelected = { productListViewModel.setCategorySelected(it)},
                     onSortSelected = {productListViewModel.setOrdesSelected(it ?: SortOption.NONE)},
+                    onNavigateToDetail = {navigateToDetail(it)},
                     isFilterVisible
                 )
             }
@@ -116,6 +119,7 @@ fun SuccessContainer(
     state: Success,
     setCategorySelected: (String?) -> Unit,
     onSortSelected: (SortOption?) -> Unit,
+    onNavigateToDetail: (String) -> Unit,
     isFilterVisible: Boolean
 ) {
     Box(
@@ -168,7 +172,7 @@ fun SuccessContainer(
             } else {
                 LazyColumn {
                     items(state.products) { item ->
-                        ProductItem(item = item, onClick = {})
+                        ProductItem(item = item, onClick = {onNavigateToDetail(item.product.id)})
                     }
                 }
             }
