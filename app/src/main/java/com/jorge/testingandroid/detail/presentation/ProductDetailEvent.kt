@@ -1,6 +1,8 @@
 package com.jorge.testingandroid.detail.presentation
 
 sealed interface ProductDetailEvent {
-    data class ShowEvent(val msg: String): ProductDetailEvent
-    data class ShowError(val errorMsg: String): ProductDetailEvent
+    data object SUCCESS: ProductDetailEvent
+    data object UNKNOWN_ERROR: ProductDetailEvent
+    data object NETWORK_ERROR: ProductDetailEvent
+    data object INSUFFICIENT_STOCK_ERROR: ProductDetailEvent
 }

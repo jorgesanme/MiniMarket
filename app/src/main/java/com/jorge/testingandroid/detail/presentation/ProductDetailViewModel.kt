@@ -2,6 +2,9 @@ package com.jorge.testingandroid.detail.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.jorge.testingandroid.cart.domain.usecase.AddToCartUseCase
+import com.jorge.testingandroid.core.domain.model.ErrorModel
+import com.jorge.testingandroid.core.domain.model.ErrorModel.*
 import com.jorge.testingandroid.detail.domain.usecase.GetProductDetailWithPromotionUseCase
 import com.jorge.testingandroid.productList.domain.repository.ProductRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -15,13 +18,15 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 
 @HiltViewModel
 class ProductDetailViewModel @Inject constructor(
     private val productRepository: ProductRepository,
-    private val getProductById: GetProductDetailWithPromotionUseCase
+    private val getProductById: GetProductDetailWithPromotionUseCase,
+    private val addToCartUseCase: AddToCartUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<ProductDetailUiState>(ProductDetailUiState())
@@ -44,11 +49,36 @@ class ProductDetailViewModel @Inject constructor(
             }
             .catch { e ->
                 _uiState.update { state -> state.copy(isLoading = false) }
-                _event.emit(ProductDetailEvent.ShowError(e.message.orEmpty()))
+               if(e is ErrorModel)
+                   handleErrorModel(e)
+                else
+                    handleErrorModel(ErrorModel.UnknownError(e.message))
             }
             .launchIn(viewModelScope)
     }
 
-    fun addToCard() {}
+    fun addToCard() {
+        val product = _uiState.value.item?.product ?: return
+        viewModelScope.launch {
+            try {
+                addToCartUseCase(product.id)
+                _event.emit(ProductDetailEvent.SUCCESS)
+            } catch (e: ErrorModel) {
+                handleErrorModel(e)
+            } catch (e: Exception) {
+                handleErrorModel(ErrorModel.UnknownError(e.message))
+            }
+        }
+    }
 
+    private suspend fun handleErrorModel(e: ErrorModel) {
+       val newEvent= when(e){
+            NetworkError -> ProductDetailEvent.NETWORK_ERROR
+            is Validation.InsufficientStock -> ProductDetailEvent.INSUFFICIENT_STOCK_ERROR
+            is UnknownError ,DatabaseError, NotFoundError, Validation.QuantityMustBePositive-> {
+                ProductDetailEvent.UNKNOWN_ERROR
+            }
+        }
+        _event.emit(newEvent)
+    }
 }

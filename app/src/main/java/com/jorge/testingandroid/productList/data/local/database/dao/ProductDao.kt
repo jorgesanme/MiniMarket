@@ -1,7 +1,6 @@
 package com.jorge.testingandroid.productList.data.local.database.dao
 
 import androidx.room.Dao
-import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
@@ -29,4 +28,6 @@ interface ProductDao {
         clearProducts()
         insertProducts(products)
     }
+    @Query("SELECT * FROM products WHERE id IN (:productIds)")
+    fun getProductsByIds(productIds: List<String>): Flow<List<ProductEntity>>
 }

@@ -8,7 +8,7 @@ sealed interface Screen: NavKey {
     @Serializable
     data object ProductList: Screen
     @Serializable
-    data object Card: Screen
+    data object Cart: Screen
     @Serializable
     data object Setting: Screen
     @Serializable

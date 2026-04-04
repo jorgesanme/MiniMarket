@@ -55,6 +55,11 @@ class ProductRepositoryImpl @Inject constructor(
             }
     }
 
+    override fun getProductsByIds(ids: Set<String>): Flow<List<DomainProduct>> {
+        return localDataSource.getProductsByIds(ids)
+            .map { entities -> entities.mapNotNull { it.toDomain() } }
+    }
+
     override suspend fun refreshProducts() {
         withContext(dispatchers.io) {
             val product = remoteDataSource.getProduct().getOrThrow()

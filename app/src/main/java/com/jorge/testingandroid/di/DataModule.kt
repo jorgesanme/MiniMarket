@@ -5,9 +5,12 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.room.Room
+import com.jorge.testingandroid.cart.data.local.database.dao.CartItemDao
+import com.jorge.testingandroid.cart.data.repository.CartRepositoryImpl
+import com.jorge.testingandroid.cart.domain.repository.CartRepository
 import com.jorge.testingandroid.core.data.coroutines.DefaultDispatchersProvider
 import com.jorge.testingandroid.core.domain.coroutines.DispatchersProvider
-import com.jorge.testingandroid.productList.data.local.database.MarketDatabase
+import com.jorge.testingandroid.core.data.local.localDataBase.MarketDatabase
 import com.jorge.testingandroid.productList.data.local.database.dao.ProductDao
 import com.jorge.testingandroid.productList.data.local.database.dao.PromotionDao
 import com.jorge.testingandroid.productList.data.repository.ProductRepositoryImpl
@@ -48,6 +51,10 @@ object DataModule {
 
     @Provides
     @Singleton
+    fun provideCartItemDao(database: MarketDatabase): CartItemDao = database.cartItemDao()
+
+    @Provides
+    @Singleton
     fun provideDatabase(@ApplicationContext context: Context): MarketDatabase {
         return Room.databaseBuilder(context, MarketDatabase::class.java, "market-db").build()
     }
@@ -62,5 +69,11 @@ object DataModule {
     @Singleton
     fun provideSettingsRepository(settingsRepositoryImpl: SettingsRepositoryImpl): SettingsRepository {
         return settingsRepositoryImpl
+    }
+
+    @Provides
+    @Singleton
+    fun provideCartItemRepository(cartItemRepositoryImpl: CartRepositoryImpl): CartRepository {
+        return cartItemRepositoryImpl
     }
 }

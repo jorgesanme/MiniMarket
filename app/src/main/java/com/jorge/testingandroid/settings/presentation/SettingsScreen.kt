@@ -44,13 +44,11 @@ fun SettingsScreen(
     onBack: () -> Unit = {},
     settingsViewModel: SettingsViewModel = hiltViewModel()
 ) {
-
     val uiState by settingsViewModel.uiState.collectAsStateWithLifecycle()
 
     Scaffold(
         topBar = {
             MarketTopAppBar(
-                modifier = Modifier,
                 title = "Ajustes",
                 onBackSelected = { onBack() }
             )
@@ -85,7 +83,8 @@ fun SettingsScreen(
                         Text(
                             text = "Filtros y visualización",
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontWeight = Bold,
                         )
                     }
                     HorizontalDivider()
@@ -128,7 +127,7 @@ fun SettingsScreen(
                             Text(
                                 text = "Mostrar impuesto incluido",
                                 style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = Bold
+                                fontWeight = FontWeight.Medium
                             )
                             Text(
                                 modifier = Modifier,
@@ -143,14 +142,13 @@ fun SettingsScreen(
 
                         )
                     }
-
-
                 }
             }
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 elevation = CardDefaults.cardElevation(8.dp),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
             ) {
                 Column(
                     Modifier.padding(16.dp),
@@ -169,6 +167,7 @@ fun SettingsScreen(
                         Text(
                             text = "Apariencia",
                             style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.Bold,
                         )
                     }
@@ -212,12 +211,8 @@ fun SettingsScreen(
                             )
                         }
                     }
-
                 }
             }
-
         }
-
-
     }
 }

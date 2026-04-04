@@ -25,11 +25,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.jorge.testingandroid.cart.presentation.CartUiState
+import com.jorge.testingandroid.cart.presentation.CartViewModel
 import com.jorge.testingandroid.productList.domain.model.SortOption
 import com.jorge.testingandroid.productList.presentation.ProductListUiState.Success
 import com.jorge.testingandroid.productList.presentation.components.FiltersMenu
@@ -39,10 +39,13 @@ import com.jorge.testingandroid.productList.presentation.components.ProductItem
 @Composable
 fun ProductListScreen(
     productListViewModel: ProductListViewModel = hiltViewModel(),
+    cartViewModel: CartViewModel = hiltViewModel(),
     navigateToSettings: () -> Unit,
-    navigateToDetail: (String) -> Unit
+    navigateToDetail: (String) -> Unit,
+    navigateToShoppingCart: () -> Unit
 ) {
     val uiState by productListViewModel.uiState.collectAsStateWithLifecycle()
+    val cartUiState by cartViewModel.uiState.collectAsStateWithLifecycle()
     val snackBarHostState = remember { SnackbarHostState() }
     val isFilterVisible by productListViewModel.filterVisibility.collectAsStateWithLifecycle()
 
@@ -55,15 +58,26 @@ fun ProductListScreen(
             }
         }
     }
+    val cartItemsCount = remember(cartUiState){
+        when(val state =cartUiState){
+            is CartUiState.Success -> {
+                state.cartItems.sumOf { it.cartItem.quantity }
+            }
+            else -> 0
+        }
+    }
+
     Scaffold(
         snackbarHost = { SnackbarHost(snackBarHostState) },
         topBar = {
             HomeTopAppBar(
                 isFilterVisible = isFilterVisible,
+                cartItems = cartItemsCount,
                 onFilterSelected = { showFilters ->
                     productListViewModel.setFilterVisible(showFilters)
                 },
-                onSettingsSelected = { navigateToSettings() }
+                onSettingsSelected = { navigateToSettings() },
+                onShoppingCartSelected = { navigateToShoppingCart() }
             )
         }
     ) { paddingValues ->
@@ -106,10 +120,14 @@ fun ErrorContainer(paddingValues: PaddingValues, message: String) {
     Box(
         Modifier
             .fillMaxSize()
-            .padding(paddingValues), contentAlignment = Alignment.Center
+            .padding(paddingValues),
+        contentAlignment = Alignment.Center
     ) {
-        Text(text = message, fontSize = 30.sp, color = Color.Red)
-
+        Text(
+            text = "Error: $message",
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.error
+        )
     }
 }
 

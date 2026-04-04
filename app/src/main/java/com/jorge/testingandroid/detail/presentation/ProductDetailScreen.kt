@@ -19,14 +19,17 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -39,6 +42,7 @@ import com.jorge.testingandroid.core.presentation.components.MarketTopAppBar
 import com.jorge.testingandroid.detail.presentation.components.AddToShoppingCartButton
 import com.jorge.testingandroid.productList.domain.model.ProductPromotions
 import com.jorge.testingandroid.productList.presentation.utils.toLocalPriceAndSimbol
+import kotlinx.coroutines.launch
 
 @Composable
 fun ProductDetailScreen(
@@ -47,9 +51,33 @@ fun ProductDetailScreen(
     productDetailViewModel: ProductDetailViewModel = hiltViewModel()
 ) {
     val uiState by productDetailViewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(productId) {
         productDetailViewModel.loadProduct(productId)
+    }
+
+    LaunchedEffect(productId) {
+        productDetailViewModel.event.collect { event ->
+            when (event) {
+                ProductDetailEvent.INSUFFICIENT_STOCK_ERROR -> {
+                    snackbarHostState.showSnackbar("No hay suficiente Stock")
+                }
+
+                ProductDetailEvent.NETWORK_ERROR -> {
+                    snackbarHostState.showSnackbar("No hay conexión a internet, compruebe su conexión y vuelva a intentarlo")
+                }
+
+                ProductDetailEvent.UNKNOWN_ERROR -> {
+                    snackbarHostState.showSnackbar("Chaaacho!!! no se que ha pasado. Error desconocido")
+                }
+
+                ProductDetailEvent.SUCCESS -> {
+                    snackbarHostState.showSnackbar("Añadido al carrito")
+                }
+            }
+        }
     }
 
     Scaffold(
@@ -59,11 +87,19 @@ fun ProductDetailScreen(
                 onBackSelected = { onBack() }
             )
         },
-        bottomBar = { AddToShoppingCartButton(
-            product = uiState.item?.product,
-            isLoading = uiState.isLoading,
-            addToShoppingCart = {productDetailViewModel.addToCard()}
-        ) }
+        bottomBar = {
+            AddToShoppingCartButton(
+                product = uiState.item?.product,
+                isLoading = uiState.isLoading,
+                addToShoppingCart = {
+                    productDetailViewModel.addToCard()
+                    scope.launch {
+                        snackbarHostState.showSnackbar("${uiState.item?.product?.name}\nAñadido al carrito")
+                    }
+                }
+            )
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { paddingValues ->
         Column(
             modifier = Modifier
@@ -101,7 +137,8 @@ fun ProductDetailScreen(
                                 .fillMaxWidth()
                                 .padding(vertical = 8.dp),
                             elevation = CardDefaults.cardElevation(8.dp),
-                            shape = RoundedCornerShape(16.dp)
+                            shape = RoundedCornerShape(16.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                         ) {
                             Column(
                                 modifier = Modifier.padding(24.dp),
@@ -110,7 +147,6 @@ fun ProductDetailScreen(
                                 AsyncImage(
                                     modifier = Modifier.fillMaxWidth(),
                                     model = product.imageUrl,
-//                                    model = "${product.imageUrl}?w=80&q=80",
                                     contentDescription = "Imagen del producto ${product.name}",
                                     contentScale = ContentScale.Crop,
                                     placeholder = rememberVectorPainter(Icons.Default.ImageSearch),
@@ -119,6 +155,7 @@ fun ProductDetailScreen(
                                 Text(
                                     text = product.name,
                                     style = MaterialTheme.typography.headlineMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Surface(
@@ -135,8 +172,12 @@ fun ProductDetailScreen(
                                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                                     )
                                 }
-                                if (!product.description.isBlank()) {
-                                    Text(text = product.description)
+                                if (product.description.isNotBlank()) {
+                                    Text(
+                                        text = product.description,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
                                 }
                                 HorizontalDivider()
                                 if (discountedPrice != null) {
@@ -168,6 +209,7 @@ fun ProductDetailScreen(
                                                 vertical = 6.dp
                                             ),
                                             style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.onErrorContainer
                                         )
                                     }
@@ -176,7 +218,7 @@ fun ProductDetailScreen(
                                         text = product.price.toLocalPriceAndSimbol(),
                                         style = MaterialTheme.typography.displaySmall,
                                         fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
                                 }
                                 if (promotion is ProductPromotions.BuyXPayY) {
@@ -197,11 +239,15 @@ fun ProductDetailScreen(
                                 }
                                 HorizontalDivider()
                                 val hasStock = product.stock > 0
-                                val colorStock = if (hasStock)
-                                    MaterialTheme.colorScheme.primary
+                                val stockContainerColor = if (hasStock)
+                                    MaterialTheme.colorScheme.primaryContainer
+                                else
+                                    MaterialTheme.colorScheme.errorContainer
+
+                                val stockContentColor = if (hasStock)
+                                    MaterialTheme.colorScheme.onPrimaryContainer
                                 else
                                     MaterialTheme.colorScheme.onErrorContainer
-
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -214,7 +260,7 @@ fun ProductDetailScreen(
                                     )
                                     Surface(
                                         shape = RoundedCornerShape(16.dp),
-                                        color = colorStock,
+                                        color = stockContainerColor,
                                     ) {
                                         Text(
                                             text = if (hasStock) "${product.stock}" else "Sin Stock",
@@ -223,7 +269,7 @@ fun ProductDetailScreen(
                                                 vertical = 6.dp
                                             ),
                                             style = MaterialTheme.typography.bodyLarge,
-                                            color = Color.White,
+                                            color = stockContentColor,
                                             fontWeight = FontWeight.Bold
                                         )
                                     }
