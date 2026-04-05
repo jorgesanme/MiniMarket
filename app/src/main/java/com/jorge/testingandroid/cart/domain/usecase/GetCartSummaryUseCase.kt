@@ -1,5 +1,6 @@
 package com.jorge.testingandroid.cart.domain.usecase
 
+import com.jorge.testingandroid.cart.domain.extension.activeAt
 import com.jorge.testingandroid.cart.domain.model.DomainCartItem
 import com.jorge.testingandroid.cart.domain.model.DomainCartSummary
 import com.jorge.testingandroid.cart.domain.repository.CartRepository
@@ -24,7 +25,7 @@ class GetCartSummaryUseCase @Inject constructor(
     private val getPromotionsForProduct: GetPromotionForProductUseCase
 ) {
     @OptIn(ExperimentalCoroutinesApi::class)
-    suspend operator fun invoke(): Flow<DomainCartSummary> {
+    operator fun invoke(): Flow<DomainCartSummary> {
         return cartRepository.getCartItems()
             .flatMapLatest { cartItems ->
                 val ids = cartItems.mapTo(mutableSetOf()) { it.productId }
@@ -48,9 +49,7 @@ class GetCartSummaryUseCase @Inject constructor(
         promotions: List<DomainPromotion>
     ): DomainCartSummary {
         val now = Instant.now()
-        val activePromotions = promotions.filter {
-            it.starTime <= now && it.endTime >= now
-        }
+        val activePromotions = promotions.activeAt(now)
 
         val productsById = products.associateBy { it.id }
         var subTotal = 0.0

@@ -1,5 +1,6 @@
 package com.jorge.testingandroid.detail.domain.usecase
 
+import com.jorge.testingandroid.cart.domain.extension.activeAt
 import com.jorge.testingandroid.productList.domain.model.ProductWithPromotions
 import com.jorge.testingandroid.productList.domain.repository.ProductRepository
 import com.jorge.testingandroid.productList.domain.repository.PromotionRepository
@@ -21,9 +22,7 @@ class GetProductDetailWithPromotionUseCase @Inject constructor(
             promotionRepository.getActivePromotions()
         ) { product, promotions ->
             val now = Instant.now()
-            val activePromotions = promotions.filter {
-                it.starTime <= now && it.endTime >= now
-            }
+            val activePromotions = promotions.activeAt(now)
 
             product?.let {
                 val finalPromotion = getPromotionsForProduct(it, activePromotions)
