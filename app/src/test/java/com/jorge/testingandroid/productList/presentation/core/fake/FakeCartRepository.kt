@@ -10,6 +10,10 @@ import kotlinx.coroutines.flow.asStateFlow
 class FakeCartRepository : CartRepository {
     private val _cartItems = MutableStateFlow<List<DomainCartItem>>(emptyList())
 
+    fun setCartItems(cartItems: List<DomainCartItem>) {
+        _cartItems.value = cartItems
+    }
+
     override fun getCartItems(): Flow<List<DomainCartItem>> {
         return _cartItems.asStateFlow()
     }

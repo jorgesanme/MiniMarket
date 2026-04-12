@@ -29,8 +29,8 @@ class AddToCartUseCaseTest {
 
         //when
         val productId = "1"
-        val quality = 0
-        val result = runCatching { useCase(productId, quality) }.exceptionOrNull()
+        val quantity = 0
+        val result = runCatching { useCase(productId, quantity) }.exceptionOrNull()
         //Then
         assertTrue(result is ErrorModel.Validation.QuantityMustBePositive)
     }
