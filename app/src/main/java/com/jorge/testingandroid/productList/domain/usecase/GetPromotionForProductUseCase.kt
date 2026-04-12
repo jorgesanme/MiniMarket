@@ -13,6 +13,18 @@ class GetPromotionForProductUseCase @Inject constructor() {
         activePromotions: List<DomainPromotion>
     ): ProductPromotions? {
         val productPromo = activePromotions.filter { it.productIds.contains(product.id) }
+
+        val buyPayPromo = productPromo.firstOrNull { it.type == PromotionType.BUY_X_PAY_Y }
+        if (buyPayPromo != null) {
+            val buy = buyPayPromo.buyQuantity ?: return null
+            val pay = buyPayPromo.value.toInt().coerceIn(0, buy)
+            return ProductPromotions.BuyXPayY(
+                buyQuantity = buy,
+                payQuantity = pay,
+                label = "${buy}x${pay}"
+            )
+        }
+
         val percentPromo = productPromo.filter { it.type == PromotionType.PERCENT }
             .maxByOrNull { it.value }
 
@@ -22,17 +34,6 @@ class GetPromotionForProductUseCase @Inject constructor() {
             return ProductPromotions.Percent(
                 percent = percent,
                 discountedPrice = discountedPrice
-            )
-
-        }
-        val buyPayPromo = productPromo.firstOrNull { it.type == PromotionType.BUY_X_PAY_Y }
-        if (buyPayPromo != null) {
-            val buy = buyPayPromo.buyQuantity ?: return null
-            val pay = buyPayPromo.value.toInt().coerceIn(0, buy)
-            return ProductPromotions.BuyXPayY(
-                buyQuantity = buy,
-                payQuantity = pay,
-                label = "${buy}x${pay}"
             )
         }
         return null
