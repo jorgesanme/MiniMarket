@@ -2,6 +2,7 @@ package com.jorge.testingandroid.productList.domain.usecase
 
 
 import com.jorge.testingandroid.cart.domain.extension.activeAt
+import com.jorge.testingandroid.core.domain.util.Clock
 import com.jorge.testingandroid.productList.domain.model.ProductWithPromotions
 import com.jorge.testingandroid.productList.domain.repository.ProductRepository
 import com.jorge.testingandroid.productList.domain.repository.PromotionRepository
@@ -15,7 +16,8 @@ class GetProductsUseCase @Inject constructor(
     private val productRepository: ProductRepository,
     private val promotionRepository: PromotionRepository,
     private val getPromotionForProductUseCase: GetPromotionForProductUseCase,
-    private val settingsRepository: SettingsRepository
+    private val settingsRepository: SettingsRepository,
+    private val clock: Clock
 ) {
     operator fun invoke(): Flow<List<ProductWithPromotions>> {
         return combine(
@@ -23,7 +25,8 @@ class GetProductsUseCase @Inject constructor(
             promotionRepository.getActivePromotions(),
             settingsRepository.inStock,
         ) { products, promotions, inStockOnly ->
-            val now = Instant.now()
+            val now = clock.now()
+
             val activePromotions = promotions.activeAt(now)
             val filteredProducts = if (inStockOnly) {
                 products.filter { it.stock > 0 }

@@ -11,6 +11,8 @@ import com.jorge.testingandroid.cart.domain.repository.CartRepository
 import com.jorge.testingandroid.core.data.coroutines.DefaultDispatchersProvider
 import com.jorge.testingandroid.core.domain.coroutines.DispatchersProvider
 import com.jorge.testingandroid.core.data.local.localDataBase.MarketDatabase
+import com.jorge.testingandroid.core.data.util.SystemClock
+import com.jorge.testingandroid.core.domain.util.Clock
 import com.jorge.testingandroid.productList.data.local.database.dao.ProductDao
 import com.jorge.testingandroid.productList.data.local.database.dao.PromotionDao
 import com.jorge.testingandroid.productList.data.repository.ProductRepositoryImpl
@@ -75,5 +77,11 @@ object DataModule {
     @Singleton
     fun provideCartItemRepository(cartItemRepositoryImpl: CartRepositoryImpl): CartRepository {
         return cartItemRepositoryImpl
+    }
+
+    @Provides
+    @Singleton
+    fun provideSystemClock(systemClock: SystemClock) : Clock{
+        return systemClock
     }
 }
