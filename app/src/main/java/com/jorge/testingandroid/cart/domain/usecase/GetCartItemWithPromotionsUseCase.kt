@@ -3,6 +3,7 @@ package com.jorge.testingandroid.cart.domain.usecase
 import com.jorge.testingandroid.cart.domain.extension.activeAt
 import com.jorge.testingandroid.cart.domain.repository.CartRepository
 import com.jorge.testingandroid.cart.presentation.model.CartItemWithPromotions
+import com.jorge.testingandroid.core.domain.util.Clock
 import com.jorge.testingandroid.productList.domain.model.ProductWithPromotions
 import com.jorge.testingandroid.productList.domain.repository.ProductRepository
 import com.jorge.testingandroid.productList.domain.repository.PromotionRepository
@@ -22,7 +23,8 @@ class GetCartItemWithPromotionsUseCase @Inject constructor(
     private val cartRepository: CartRepository,
     private val productRepository: ProductRepository,
     private val promotionRepository: PromotionRepository,
-    private val getPromotionsForProductUseCase: GetPromotionForProductUseCase
+    private val getPromotionsForProductUseCase: GetPromotionForProductUseCase,
+    private val clock: Clock
 ) {
 
     operator fun invoke(): Flow<List<CartItemWithPromotions>> {
@@ -35,7 +37,7 @@ class GetCartItemWithPromotionsUseCase @Inject constructor(
                     productRepository.getProductsByIds(ids),
                     promotionRepository.getActivePromotions()
                 ) { products, promotions ->
-                    val now = Instant.now()
+                    val now = clock.now()
                     val activePromotions = promotions.activeAt(now)
                     val productById = products.associateBy { it.id }
                     cartItems.mapNotNull { cartItem ->
