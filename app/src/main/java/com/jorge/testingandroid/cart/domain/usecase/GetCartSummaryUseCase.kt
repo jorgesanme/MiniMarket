@@ -4,6 +4,7 @@ import com.jorge.testingandroid.cart.domain.extension.activeAt
 import com.jorge.testingandroid.cart.domain.model.DomainCartItem
 import com.jorge.testingandroid.cart.domain.model.DomainCartSummary
 import com.jorge.testingandroid.cart.domain.repository.CartRepository
+import com.jorge.testingandroid.core.domain.util.Clock
 import com.jorge.testingandroid.productList.domain.model.DomainProduct
 import com.jorge.testingandroid.productList.domain.model.DomainPromotion
 import com.jorge.testingandroid.productList.domain.model.ProductPromotions
@@ -22,7 +23,8 @@ class GetCartSummaryUseCase @Inject constructor(
     private val cartRepository: CartRepository,
     private val productRepository: ProductRepository,
     private val promotionRepository: PromotionRepository,
-    private val getPromotionsForProduct: GetPromotionForProductUseCase
+    private val getPromotionsForProduct: GetPromotionForProductUseCase,
+    private val clock: Clock
 ) {
     @OptIn(ExperimentalCoroutinesApi::class)
     operator fun invoke(): Flow<DomainCartSummary> {
@@ -37,7 +39,7 @@ class GetCartSummaryUseCase @Inject constructor(
                         promotionRepository.getActivePromotions()
 
                     ) { products, promotions ->
-                        calculateSummary(cartItems, products, promotions)
+                        calculateSummary(cartItems, products, promotions, clock)
                     }
                 }
             }
@@ -46,9 +48,10 @@ class GetCartSummaryUseCase @Inject constructor(
     private fun calculateSummary(
         cartItems: List<DomainCartItem>,
         products: List<DomainProduct>,
-        promotions: List<DomainPromotion>
+        promotions: List<DomainPromotion>,
+        clock: Clock
     ): DomainCartSummary {
-        val now = Instant.now()
+        val now = clock.now()
         val activePromotions = promotions.activeAt(now)
 
         val productsById = products.associateBy { it.id }
@@ -87,7 +90,7 @@ class GetCartSummaryUseCase @Inject constructor(
                 val freePerGroup = (buy - pay).coerceAtLeast(0)
                 val groups = quantity / buy
                 val freeItems = freePerGroup * groups
-                product.price * (quantity - freeItems)
+                product.price * freeItems
             }
 
             is ProductPromotions.Percent -> {

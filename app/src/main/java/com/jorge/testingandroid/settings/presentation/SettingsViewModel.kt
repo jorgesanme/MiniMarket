@@ -7,12 +7,16 @@ import androidx.lifecycle.viewModelScope
 import com.jorge.testingandroid.core.domain.model.ThemeMode
 import com.jorge.testingandroid.productList.domain.repository.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.time.delay
 import javax.inject.Inject
 
 @HiltViewModel
@@ -20,21 +24,13 @@ class SettingsViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow<SettingsUiState>(SettingsUiState())
-    val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
+    val uiState: StateFlow<SettingsUiState> = combine(
+        settingsRepository.inStock,
+        settingsRepository.themeMode
+    ){ inStock, themeMode ->
+        SettingsUiState(inStock, themeMode)
 
-    init {
-        loadSettings()
-    }
-
-    private fun loadSettings() {
-        combine(
-            settingsRepository.inStock,
-            settingsRepository.themeMode
-        ) { inStock, themeMode ->
-            _uiState.value = SettingsUiState(inStock, themeMode)
-        }.launchIn(viewModelScope)
-    }
+    }.stateIn(scope = viewModelScope, started = SharingStarted.WhileSubscribed(5000), initialValue = SettingsUiState())
 
     fun setInStockOnly(newState: Boolean) {
         viewModelScope.launch {

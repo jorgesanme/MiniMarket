@@ -21,6 +21,9 @@ coroutines = "1.10.2"
 ksp = "2.3.0"
 coreKtxVersion = "1.17.0"
 mockkVersion = "1.14.9"
+turbineVersion = "1.2.1"
+
+
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -83,6 +86,7 @@ core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtxV
 
 #Testing
 mockk = { group = "io.mockk", name = "mockk", version.ref = "mockkVersion" }
+turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbineVersion" }
 
 
 

@@ -25,11 +25,44 @@ import kotlinx.coroutines.launch
 
 @HiltViewModel
 class ProductListViewModel @Inject constructor(
-    private val getProductsUseCase: GetProductsUseCase,
+    getProductsUseCase: GetProductsUseCase,
     private val settingsRepository: SettingsRepository
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow<ProductListUiState>(ProductListUiState.Loading)
-    val uiState: StateFlow<ProductListUiState> = _uiState.asStateFlow()
+
+    val uiState: StateFlow<ProductListUiState> =  combine(
+        getProductsUseCase(),
+        settingsRepository.selectedCategory,
+        settingsRepository.sortOption
+    ) { products, category, sortOption ->
+        var filteredProducts = products
+        if (!category.isNullOrBlank()) {
+            filteredProducts = filteredProducts.filter { it.product.category == category }
+        }
+        val sorted = when (sortOption) {
+            SortOption.PRICE_ASC -> filteredProducts.sortedBy { effectivePrice(it) }
+            SortOption.PRICE_DESC -> filteredProducts.sortedByDescending { effectivePrice(it) }
+            SortOption.NONE -> filteredProducts
+            SortOption.DISCOUNT -> filteredProducts.sortedWith(
+                compareByDescending<ProductWithPromotions> {
+                    effectiveDiscountPercent(it)
+                }.thenBy { it.promotions == null }
+            )
+        }
+        val categories = products.map { it.product.category }.distinct().sorted()
+
+        ProductListUiState.Success(
+            products = sorted,
+            categories = categories,
+            selectedCategory = category,
+            sortOption = sortOption
+        ) as ProductListUiState
+    }.catch { error ->
+        emit(ProductListUiState.Error(error.message ?: "Error desconocido"))
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = ProductListUiState.Loading
+    )
 
     private val _events = MutableSharedFlow<ProductListEvent>(extraBufferCapacity = 1)
     val events: SharedFlow<ProductListEvent> = _events
@@ -38,49 +71,6 @@ class ProductListViewModel @Inject constructor(
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = true
     )
-
-    private var productsJob: Job? = null
-
-    init {
-        loadProducts()
-    }
-
-    fun loadProducts() {
-        _uiState.value = ProductListUiState.Loading
-        productsJob?.cancel()
-        productsJob = combine(
-            getProductsUseCase(),
-            settingsRepository.selectedCategory,
-            settingsRepository.sortOption
-        ) { products, category, sortOption ->
-            var filteredProducts = products
-            if (!category.isNullOrBlank()) {
-                filteredProducts = filteredProducts.filter { it.product.category == category }
-            }
-            val sorted = when (sortOption) {
-                SortOption.PRICE_ASC -> filteredProducts.sortedBy { effectivePrice(it) }
-                SortOption.PRICE_DESC -> filteredProducts.sortedByDescending { effectivePrice(it) }
-                SortOption.NONE -> filteredProducts
-                SortOption.DISCOUNT -> filteredProducts.sortedWith(
-                    compareByDescending<ProductWithPromotions> {
-                        effectiveDiscountPercent(it)
-                    }.thenBy { it.promotions == null }
-                )
-            }
-            val categories = products.map { it.product.category }.distinct().sorted()
-
-            ProductListUiState.Success(
-                products = sorted,
-                categories = categories,
-                selectedCategory = category,
-                sortOption = sortOption
-            )
-        }.onEach { state ->
-            _uiState.value = state
-        }.catch { error ->
-            _uiState.value = ProductListUiState.Error(error.message ?: "Error desconocido")
-        }.launchIn(viewModelScope)
-    }
 
     fun setCategorySelected(category: String?) {
         viewModelScope.launch {
