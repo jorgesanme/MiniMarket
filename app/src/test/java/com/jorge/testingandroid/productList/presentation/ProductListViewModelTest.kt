@@ -15,6 +15,7 @@ import com.jorge.testingandroid.productList.presentation.core.fake.FakePromotion
 import com.jorge.testingandroid.productList.presentation.core.fake.FakeSettingsRepository
 import com.jorge.testingandroid.productList.presentation.core.fake.FakeSystemClock
 import com.jorge.testingandroid.productList.presentation.core.rules.MainDispatcherRule
+import com.jorge.testingandroid.productList.presentation.core.stubs.FailingProductRepositoryStub
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -97,7 +98,7 @@ class ProductListViewModelTest {
         }
 
     @Test
-    fun `given price as sort option when set sort option then sorts products by price`() =
+    fun `given price asc sort option when set sort option then sorts products by price`() =
         runTest(mainDispatcherRule.scheduler) {
             //Given
             val productId1 = "id1"
@@ -127,5 +128,21 @@ class ProductListViewModelTest {
 
         }
 
+    @Test
+    fun `given repository error when loading products then emits error state`() =
+        runTest(mainDispatcherRule.scheduler) {
+            //Given
+            val errorString = "Prueba de test con error"
+            val failingProductRepository = FailingProductRepositoryStub(Exception(errorString))
+            //When
+            val viewModel = createViewModel(fakeProductRepository = failingProductRepository)
 
+            //Then
+            viewModel.uiState.test {
+                val state = awaitItem()
+                assertTrue(state is ProductListUiState.Error)
+                assertTrue((state as ProductListUiState.Error).message == (errorString))
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
 }
