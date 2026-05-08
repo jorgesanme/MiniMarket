@@ -8,15 +8,14 @@ import com.jorge.testingandroid.cart.domain.usecase.GetCartSummaryUseCase
 import com.jorge.testingandroid.cart.domain.usecase.UpdateCartItemUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -24,40 +23,33 @@ import javax.inject.Inject
 @HiltViewModel
 class CartViewModel @Inject constructor(
     private val cartRepository: CartRepository,
-    private val getCartSummaryUseCase: GetCartSummaryUseCase,
+    getCartSummaryUseCase: GetCartSummaryUseCase,
     private val updateCartItemUseCase: UpdateCartItemUseCase,
-    private val getCartItemWithPromotionsUseCase: GetCartItemWithPromotionsUseCase
+    getCartItemWithPromotionsUseCase: GetCartItemWithPromotionsUseCase
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow<CartUiState>(CartUiState.Loading)
-    val uiState: StateFlow<CartUiState> = _uiState.asStateFlow()
-
+    private val refreshTrigger = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     private val _event = MutableSharedFlow<CartEvent>(extraBufferCapacity = 1)
     val event: SharedFlow<CartEvent> = _event
 
-    var cartJob: Job? = null
+    val uiState: StateFlow<CartUiState> = combine(
+        getCartItemWithPromotionsUseCase(),
+        getCartSummaryUseCase(),
+        refreshTrigger.onStart { emit(Unit) }
+    ) { cartItemWithPromotion, summary, refresh ->
+        CartUiState.Success(
+            isLoading = false,
+            cartItems = cartItemWithPromotion,
+            summary = summary
+        ) as CartUiState
 
-    init {
-        loadCart()
-    }
-
-    fun loadCart() {
-        _uiState.value = CartUiState.Loading
-        cartJob?.cancel()
-        cartJob = combine(
-            getCartItemWithPromotionsUseCase(),
-            getCartSummaryUseCase()
-        ) { cartItemWithPromotion, summary ->
-            _uiState.value = CartUiState.Success(
-                isLoading = false,
-                cartItems = cartItemWithPromotion,
-                summary = summary
-            )
-
-
-        }.catch { e ->
-            _event.emit(CartEvent.ShowMessage(e.message.orEmpty()))
-        }.launchIn(viewModelScope)
-    }
+    }.catch { e ->
+        _event.emit(CartEvent.ShowMessage(e.message.orEmpty()))
+        emit(CartUiState.Error(e.message.orEmpty()))
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = CartUiState.Loading
+    )
 
     fun updateCartItem(productId: String, quantity: Int) {
         viewModelScope.launch {
@@ -90,4 +82,8 @@ class CartViewModel @Inject constructor(
             removeFromCart(productId)
         }
     }
+
+    fun refresh() =
+        refreshTrigger.tryEmit(Unit)
+
 }

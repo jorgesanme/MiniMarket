@@ -24,11 +24,9 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ProductDetailViewModel @Inject constructor(
-    private val productRepository: ProductRepository,
     private val getProductById: GetProductDetailWithPromotionUseCase,
     private val addToCartUseCase: AddToCartUseCase
 ) : ViewModel() {
-
     private val _uiState = MutableStateFlow<ProductDetailUiState>(ProductDetailUiState())
     val uiState: StateFlow<ProductDetailUiState> = _uiState.asStateFlow()
     private val _event = MutableSharedFlow<ProductDetailEvent>(extraBufferCapacity = 1)

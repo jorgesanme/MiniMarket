@@ -99,7 +99,7 @@ fun CartScreen(
                 CartErrorStateScreen(
                     modifier = Modifier.padding(paddingValues),
                     errorMessage = (uiState as CartUiState.Error).message,
-                    onRetrySelected = { cartViewModel.loadCart() }
+                    onRetrySelected = { cartViewModel.refresh() }
                 )
             }
 

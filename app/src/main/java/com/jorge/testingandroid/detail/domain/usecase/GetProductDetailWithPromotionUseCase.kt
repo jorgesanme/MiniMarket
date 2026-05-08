@@ -17,7 +17,7 @@ class GetProductDetailWithPromotionUseCase @Inject constructor(
     private val getPromotionsForProduct: GetPromotionForProductUseCase,
     private val clock: Clock
 ) {
-    operator fun invoke(productId: String): Flow<ProductWithPromotions> {
+    operator fun invoke(productId: String): Flow<ProductWithPromotions?> {
         return combine(
             productRepository.getProductById(productId),
             promotionRepository.getActivePromotions()
@@ -28,7 +28,7 @@ class GetProductDetailWithPromotionUseCase @Inject constructor(
             product?.let {
                 val finalPromotion = getPromotionsForProduct(it, activePromotions)
                 ProductWithPromotions(product = it, promotions = finalPromotion)
-            } as ProductWithPromotions
+            }
         }
     }
 }
