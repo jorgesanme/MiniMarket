@@ -3,8 +3,6 @@ package com.jorge.testingandroid.di
 
 import com.jorge.testingandroid.BuildConfig
 import com.jorge.testingandroid.productList.data.remote.MarketApiService
-import com.jorge.testingandroid.productList.data.repository.PromotionRepositoryImpl
-import com.jorge.testingandroid.productList.domain.repository.PromotionRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -84,11 +82,6 @@ object NetworkModule {
             .build()
     }
 
-    @Provides
-    @Singleton
-    fun providePromotionRepository(promotionRepositoryImpl: PromotionRepositoryImpl): PromotionRepository {
-        return promotionRepositoryImpl
-    }
 }
 
 

@@ -16,8 +16,10 @@ import com.jorge.testingandroid.core.domain.util.Clock
 import com.jorge.testingandroid.productList.data.local.database.dao.ProductDao
 import com.jorge.testingandroid.productList.data.local.database.dao.PromotionDao
 import com.jorge.testingandroid.productList.data.repository.ProductRepositoryImpl
+import com.jorge.testingandroid.productList.data.repository.PromotionRepositoryImpl
 import com.jorge.testingandroid.productList.data.repository.SettingsRepositoryImpl
 import com.jorge.testingandroid.productList.domain.repository.ProductRepository
+import com.jorge.testingandroid.productList.domain.repository.PromotionRepository
 import com.jorge.testingandroid.productList.domain.repository.SettingsRepository
 import dagger.Module
 import dagger.Provides
@@ -41,6 +43,11 @@ object DataModule {
     @Singleton
     fun provideProductRepository(productRepositoryImpl: ProductRepositoryImpl): ProductRepository {
         return productRepositoryImpl
+    }
+    @Provides
+    @Singleton
+    fun providePromotionRepository(promotionRepositoryImpl: PromotionRepositoryImpl): PromotionRepository {
+        return promotionRepositoryImpl
     }
 
     @Provides
