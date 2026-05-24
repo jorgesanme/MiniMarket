@@ -22,7 +22,8 @@ android {
         versionCode = 1
         versionName = "1.0"
 
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+//        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = "com.jorge.testingandroid.HiltTestRunner"
     }
 
     buildTypes {
@@ -45,8 +46,8 @@ android {
         compose = true
         buildConfig = true
     }
-    kotlin{
-        jvmToolchain (17)
+    kotlin {
+        jvmToolchain(17)
     }
 }
 
@@ -103,7 +104,6 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
 
 
-
     //TESTING
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
@@ -111,6 +111,8 @@ dependencies {
     testImplementation(libs.turbine)
 
     testImplementation(libs.mockWebServer)
+    androidTestImplementation(libs.hilt.android.testing)
+    androidTestImplementation(libs.mockWebServer)
 
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
