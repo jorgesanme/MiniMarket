@@ -1,9 +1,9 @@
 package com.jorge.testingandroid.core.di
 
-import androidx.test.espresso.core.internal.deps.dagger.Module
 import com.jorge.testingandroid.core.mockwebserver.MockWebServerURLHolder
 import com.jorge.testingandroid.di.NetworkModule
 import com.jorge.testingandroid.productList.data.remote.MarketApiService
+import dagger.Module
 import dagger.Provides
 import dagger.hilt.components.SingletonComponent
 import dagger.hilt.testing.TestInstallIn

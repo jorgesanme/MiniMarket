@@ -6,7 +6,6 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import androidx.test.espresso.core.internal.deps.dagger.Module
 import com.jorge.testingandroid.cart.data.local.database.dao.CartItemDao
 import com.jorge.testingandroid.cart.data.repository.CartRepositoryImpl
 import com.jorge.testingandroid.cart.domain.repository.CartRepository
@@ -24,6 +23,7 @@ import com.jorge.testingandroid.productList.data.repository.SettingsRepositoryIm
 import com.jorge.testingandroid.productList.domain.repository.ProductRepository
 import com.jorge.testingandroid.productList.domain.repository.PromotionRepository
 import com.jorge.testingandroid.productList.domain.repository.SettingsRepository
+import dagger.Module
 import dagger.Provides
 import dagger.hilt.components.SingletonComponent
 import dagger.hilt.testing.TestInstallIn
