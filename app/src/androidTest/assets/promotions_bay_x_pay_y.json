@@ -1,0 +1,13 @@
+{
+  "promotions": [
+    {
+      "id": "promo2",
+      "productId": "p2",
+      "type": "BUY_X_PAY_Y",
+      "buyX": 2,
+      "payY": 3,
+      "startAtEpoch": 1700000000,
+      "endAtEpoch": 1893456000
+    }
+  ]
+}
