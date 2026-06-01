@@ -3,6 +3,7 @@ package com.jorge.testingandroid.core.di
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -27,6 +28,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.components.SingletonComponent
 import dagger.hilt.testing.TestInstallIn
+import kotlinx.coroutines.runBlocking
 import javax.inject.Singleton
 
 
@@ -80,8 +82,11 @@ object TestDataModule {
 
     @Provides
     @Singleton
-    fun provideDataStore(): DataStore<Preferences>{
-        return ApplicationProvider.getApplicationContext<Context>().testingDataStore
+    fun provideDataStore(): DataStore<Preferences> {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        return context.testingDataStore.apply {
+            runBlocking { edit { it.clear() } }
+        }
     }
 
     @Provides
