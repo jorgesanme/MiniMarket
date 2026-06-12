@@ -1,9 +1,9 @@
 package com.jorge.testingandroid.productList.data.repository
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
 import com.jorge.testingandroid.core.mockwebserver.MockWebServerURLHolder
 import com.jorge.testingandroid.core.mockwebserver.rules.MockWebServerRule
+import com.jorge.testingandroid.core.utils.JsonUtils.readJson
 import com.jorge.testingandroid.productList.domain.repository.PromotionRepository
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -39,10 +39,7 @@ class PromotionRepositoryImplTest {
     fun tearDown() {
         MockWebServerURLHolder.baseUrl = "http://localhost:8080"
     }
-    private fun readJson(fileName: String): String {
-        val context = InstrumentationRegistry.getInstrumentation().context
-        return context.assets.open(fileName).bufferedReader().use { it.readText() }
-    }
+
 
     @Test
     fun givenActivePromotionsJson_whenRefreshIsCalled_thenFlowEmitsActivePromotions()= runTest {
