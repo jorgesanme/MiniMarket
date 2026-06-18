@@ -1,5 +1,6 @@
 package com.jorge.testingandroid.cart.presentation
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jorge.testingandroid.cart.domain.repository.CartRepository
@@ -56,6 +57,7 @@ class CartViewModel @Inject constructor(
             try {
                 updateCartItemUseCase(productId, quantity)
             } catch (e: Exception) {
+                Log.e("TestRunner", "updating cart item", e)
                 _event.emit(CartEvent.ShowMessage(e.message.orEmpty()))
             }
         }

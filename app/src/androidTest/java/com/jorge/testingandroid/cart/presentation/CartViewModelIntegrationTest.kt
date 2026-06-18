@@ -99,8 +99,6 @@ class CartViewModelIntegrationTest {
         }
     }
 
-
-
     @Test
     fun givenSingleProduct_whenIncreaseQuantity_thenUpdateCartItem() = runTest {
         //Given
@@ -120,9 +118,10 @@ class CartViewModelIntegrationTest {
 
             //Then
             val updatedState = awaitSuccessMatching { state->
-                println("Log_Turbine: updateState $state")
                 state.cartItems.any {
-                    it.cartItem.productId == PRODUCT_ID && it.cartItem.quantity == UPDATED_QUANTITY
+                    it.cartItem.productId == PRODUCT_ID &&
+                            it.cartItem.quantity == UPDATED_QUANTITY &&
+                            state.summary.subTotal == 2.4
                 }
             }
             assertEquals(UPDATED_QUANTITY,updatedState.cartItems.first().cartItem.quantity )
@@ -176,5 +175,4 @@ class CartViewModelIntegrationTest {
             }
         }
     }
-
 }
