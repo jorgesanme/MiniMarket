@@ -113,6 +113,7 @@ dependencies {
     testImplementation(libs.mockWebServer)
     androidTestImplementation(libs.hilt.android.testing)
     androidTestImplementation(libs.mockWebServer)
+    androidTestImplementation(libs.kotlin.test)
 
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
