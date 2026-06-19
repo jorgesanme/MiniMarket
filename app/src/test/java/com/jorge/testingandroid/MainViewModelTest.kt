@@ -4,7 +4,7 @@ import app.cash.turbine.test
 import com.jorge.testingandroid.core.domain.model.ThemeMode
 import com.jorge.testingandroid.productList.domain.repository.SettingsRepository
 import com.jorge.testingandroid.productList.presentation.core.fake.FakeSettingsRepository
-import com.jorge.testingandroid.productList.presentation.core.rules.MainDispatcherRule
+import com.jorge.testingandroid.core.MainDispatcherRule
 import junit.framework.TestCase.assertEquals
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule

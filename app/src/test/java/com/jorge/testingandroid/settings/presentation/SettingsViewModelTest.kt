@@ -3,12 +3,10 @@ package com.jorge.testingandroid.settings.presentation
 import app.cash.turbine.test
 import com.jorge.testingandroid.core.domain.model.ThemeMode
 import com.jorge.testingandroid.productList.presentation.core.fake.FakeSettingsRepository
-import com.jorge.testingandroid.productList.presentation.core.rules.MainDispatcherRule
+import com.jorge.testingandroid.core.MainDispatcherRule
 import junit.framework.TestCase.assertEquals
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -16,33 +14,8 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SettingsViewModelTest {
-
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
-
-
-    /*@Test
-    fun exampleTestCrash() = runTest {
-        val viewModel = SettingsViewModel(FakeSettingsRepository())
-
-        viewModel.setInStockOnly(true)
-
-        assertTrue(viewModel.uiState.value.inStockOnly)
-    }*/
-
-    /*@Test
-    fun exampleTest2() = runTest(mainDispatcherRule.scheduler) {
-        val settingsRepository = FakeSettingsRepository().apply {
-            setInStockOnly(true)
-        }
-
-        val viewModel = SettingsViewModel(settingsRepository)
-        val job = launch { viewModel.uiState.collect() }
-
-        viewModel.setInStockOnly(true)
-
-        assertTrue(viewModel.uiState.value.inStockOnly)
-    }*/
 
     @Test
     fun `Given repository with values when viewModel is initialized then uiState is updated`() =
@@ -106,6 +79,7 @@ class SettingsViewModelTest {
                 cancelAndIgnoreRemainingEvents()
             }
         }
+
     @Test
     fun `Given viewModel when repository change externally when ui state update automatically`()=
         runTest(mainDispatcherRule.scheduler) {
@@ -122,5 +96,4 @@ class SettingsViewModelTest {
                 cancelAndIgnoreRemainingEvents()
             }
         }
-
 }

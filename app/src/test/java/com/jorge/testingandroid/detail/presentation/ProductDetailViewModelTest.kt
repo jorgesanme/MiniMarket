@@ -9,7 +9,7 @@ import com.jorge.testingandroid.productList.presentation.core.fake.FakeCartRepos
 import com.jorge.testingandroid.productList.presentation.core.fake.FakeProductRepository
 import com.jorge.testingandroid.productList.presentation.core.fake.FakePromotionRepository
 import com.jorge.testingandroid.productList.presentation.core.fake.FakeSystemClock
-import com.jorge.testingandroid.productList.presentation.core.rules.MainDispatcherRule
+import com.jorge.testingandroid.core.MainDispatcherRule
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Rule

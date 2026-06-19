@@ -1,8 +1,7 @@
-package com.jorge.testingandroid.productList.presentation.core.rules
+package com.jorge.testingandroid.core
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -11,8 +10,9 @@ import kotlinx.coroutines.test.setMain
 import org.junit.rules.TestWatcher
 import org.junit.runner.Description
 
+
 @OptIn(ExperimentalCoroutinesApi::class)
-class MainDispatcherRule(
+class MainDispatcherRule (
     val scheduler: TestCoroutineScheduler = TestCoroutineScheduler(),
     private val testDispatcher: TestDispatcher = UnconfinedTestDispatcher(scheduler)
 ) : TestWatcher() {

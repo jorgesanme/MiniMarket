@@ -10,7 +10,7 @@ import com.jorge.testingandroid.productList.presentation.core.fake.FakeProductRe
 import com.jorge.testingandroid.productList.presentation.core.fake.FakePromotionRepository
 import com.jorge.testingandroid.productList.presentation.core.fake.FakeSettingsRepository
 import com.jorge.testingandroid.productList.presentation.core.fake.FakeSystemClock
-import com.jorge.testingandroid.productList.presentation.core.rules.MainDispatcherRule
+import com.jorge.testingandroid.core.MainDispatcherRule
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk

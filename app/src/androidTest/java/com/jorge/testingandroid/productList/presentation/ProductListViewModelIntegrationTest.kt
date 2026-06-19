@@ -1,14 +1,13 @@
 package com.jorge.testingandroid.productList.presentation
 
-import androidx.core.util.Predicate
+
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
+import com.jorge.testingandroid.core.MainDispatcherRule
 import com.jorge.testingandroid.core.mockwebserver.MarketApiDispatcher
 import com.jorge.testingandroid.core.mockwebserver.MockWebServerURLHolder
 import com.jorge.testingandroid.core.mockwebserver.rules.MockWebServerRule
-import com.jorge.testingandroid.core.rule.MainDispatcherRule
 import com.jorge.testingandroid.core.utils.asAsset
 import com.jorge.testingandroid.productList.data.repository.SettingsRepositoryImpl
 import com.jorge.testingandroid.productList.domain.model.SortOption

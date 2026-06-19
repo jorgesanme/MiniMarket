@@ -1,6 +1,5 @@
 package com.jorge.testingandroid.productList.presentation
 
-import androidx.lifecycle.viewmodel.compose.viewModel
 import app.cash.turbine.test
 import com.jorge.testingandroid.productList.domain.model.SortOption
 import com.jorge.testingandroid.productList.domain.repository.ProductRepository
@@ -14,7 +13,7 @@ import com.jorge.testingandroid.productList.presentation.core.fake.FakeProductRe
 import com.jorge.testingandroid.productList.presentation.core.fake.FakePromotionRepository
 import com.jorge.testingandroid.productList.presentation.core.fake.FakeSettingsRepository
 import com.jorge.testingandroid.productList.presentation.core.fake.FakeSystemClock
-import com.jorge.testingandroid.productList.presentation.core.rules.MainDispatcherRule
+import com.jorge.testingandroid.core.MainDispatcherRule
 import com.jorge.testingandroid.productList.presentation.core.stubs.FailingProductRepositoryStub
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -57,10 +56,8 @@ class ProductListViewModelTest {
             val fakeProductRepository = FakeProductRepository().apply {
                 setProduct(listOf(p1))
             }
-
             //When
             val viewModel = createViewModel(fakeProductRepository = fakeProductRepository)
-
             //Then
             viewModel.uiState.test {
                 val state = awaitItem()
@@ -83,7 +80,6 @@ class ProductListViewModelTest {
             }
             //When
             val viewModel = createViewModel(fakeProductRepository = fakeProductRepository)
-
             //Then
             viewModel.uiState.test {
                 awaitItem()
@@ -110,9 +106,6 @@ class ProductListViewModelTest {
             }
             //When
             val viewModel = createViewModel(fakeProductRepository = fakeProductRepository)
-
-            //When
-
             //Then
             viewModel.uiState.test {
                 awaitItem()
@@ -125,7 +118,6 @@ class ProductListViewModelTest {
                 assertEquals(SortOption.PRICE_ASC, (state).sortOption)
                 cancelAndIgnoreRemainingEvents()
             }
-
         }
 
     @Test
@@ -136,7 +128,6 @@ class ProductListViewModelTest {
             val failingProductRepository = FailingProductRepositoryStub(Exception(errorString))
             //When
             val viewModel = createViewModel(fakeProductRepository = failingProductRepository)
-
             //Then
             viewModel.uiState.test {
                 val state = awaitItem()

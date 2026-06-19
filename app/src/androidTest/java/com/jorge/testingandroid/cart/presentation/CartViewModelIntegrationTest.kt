@@ -7,10 +7,10 @@ import com.jorge.testingandroid.cart.domain.repository.CartRepository
 import com.jorge.testingandroid.cart.domain.usecase.GetCartItemWithPromotionsUseCase
 import com.jorge.testingandroid.cart.domain.usecase.GetCartSummaryUseCase
 import com.jorge.testingandroid.cart.domain.usecase.UpdateCartItemUseCase
+import com.jorge.testingandroid.core.MainDispatcherRule
 import com.jorge.testingandroid.core.mockwebserver.MarketApiDispatcher
 import com.jorge.testingandroid.core.mockwebserver.MockWebServerURLHolder
 import com.jorge.testingandroid.core.mockwebserver.rules.MockWebServerRule
-import com.jorge.testingandroid.core.rule.MainDispatcherRule
 import com.jorge.testingandroid.core.utils.asAsset
 import com.jorge.testingandroid.core.utils.awaitStateMatching
 import com.jorge.testingandroid.productList.domain.repository.ProductRepository

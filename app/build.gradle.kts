@@ -14,6 +14,14 @@ android {
             minorApiLevel = 1
         }
     }
+    sourceSets{
+        getByName("test"){
+            java.directories.add("src/sharedTest/java")
+        }
+        getByName("androidTest"){
+            java.directories.add("src/sharedTest/java")
+        }
+    }
 
     defaultConfig {
         applicationId = "com.jorge.testingandroid"
