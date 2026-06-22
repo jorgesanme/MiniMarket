@@ -13,3 +13,7 @@
 .externalNativeBuild
 .cxx
 local.properties
+/.idea/androidTestResultsUserPreferences.xml
+androidTestResultsUserPreferences.xml
+/.idea/misc.xml
+misc.xml
