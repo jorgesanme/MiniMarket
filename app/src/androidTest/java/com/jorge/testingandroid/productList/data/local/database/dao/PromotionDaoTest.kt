@@ -36,7 +36,6 @@ class PromotionDaoTest {
     @Test
     fun givenEmptyPromotions_whenGetAllPromotions_thenReturnEmptyList() = runTest {
         val promotions = promotionDao.getAllPromotions().first()
-
         assertTrue(promotions.isEmpty())
     }
 
@@ -44,7 +43,7 @@ class PromotionDaoTest {
     fun givenDatabaseWithPromotions_whenGetAllPromotions_thenReturnPromotions() = runTest {
         //Given
         val insertPromotions = listOf(
-            promotionEntity { withId("1"); withType("PERCENT") },
+            promotionEntity { withId("1"); withType("PERCENT"); withPercent(10) },
             promotionEntity { withId("2"); withType("BUY_X_PAY_Y") }
         )
         promotionDao.insertPromotions(insertPromotions)
@@ -52,8 +51,9 @@ class PromotionDaoTest {
         val promotions = promotionDao.getAllPromotions().first()
         //then
         assertEquals(2, promotions.size)
-        assertEquals("PERCENT", promotions[0].type)
-        assertEquals("BUY_X_PAY_Y", promotions[1].type)
+        assertEquals("PERCENT", promotions.find { it.id == "1" }?.type)
+        assertEquals(10, promotions.find { it.id == "1" }?.percent)
+        assertEquals("BUY_X_PAY_Y", promotions.find { it.id == "2" }?.type)
     }
 
     @Test
@@ -91,5 +91,32 @@ class PromotionDaoTest {
         assertEquals(2, result.size)
         assertEquals("BUY_X_PAY_Y", result[0].type)
         assertEquals("PERCENT", result[1].type)
+    }
+
+    @Test
+    fun givenDatabaseWithPromotions_whenReplaceAll_thenAllPromotionsAreDeletedAndInsertedAgain() = runTest {
+        //Given
+        val insertPromotions = listOf(
+            promotionEntity { withId("1"); withType("PERCENT"); withPercent(10) },
+            promotionEntity { withId("2"); withType("BUY_X_PAY_Y") },
+            promotionEntity { withId("3"); withType("PERCENT"); withPercent(30) }
+        )
+        promotionDao.insertPromotions(insertPromotions)
+        //When
+        val updatePromotions = listOf(
+            promotionEntity { withId("1"); withType("BUY_X_PAY_Y")},
+            promotionEntity { withId("2"); withType("PERCENT"); withPercent(20) },
+            promotionEntity { withId("3"); withType("PERCENT"); withPercent(12) }
+        )
+        promotionDao.replaceAll(updatePromotions)
+
+        //Then
+        val result = promotionDao.getAllPromotions().first()
+        assertEquals(3, result.size)
+        assertEquals("BUY_X_PAY_Y", result[0].type)
+        assertEquals("PERCENT", result[1].type)
+        assertEquals(20, result[1].percent)
+        assertEquals("PERCENT", result[2].type)
+        assertEquals(12, result[2].percent)
     }
 }
