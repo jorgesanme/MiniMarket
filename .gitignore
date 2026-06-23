@@ -17,3 +17,5 @@ local.properties
 androidTestResultsUserPreferences.xml
 /.idea/misc.xml
 misc.xml
+/.idea/deploymentTargetSelector.xml
+deploymentTargetSelector.xml
