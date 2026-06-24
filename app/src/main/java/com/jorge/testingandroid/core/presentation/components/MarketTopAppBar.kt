@@ -11,7 +11,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import com.jorge.testingandroid.core.testing.UiTestTag
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -30,7 +32,10 @@ fun MarketTopAppBar(
             )
         },
         navigationIcon = {
-            IconButton(onClick = { onBackSelected() }) {
+            IconButton(
+                modifier = Modifier.testTag(UiTestTag.TOP_APP_BAR_BACK_ICON),
+                onClick = { onBackSelected() }
+            ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = "back",

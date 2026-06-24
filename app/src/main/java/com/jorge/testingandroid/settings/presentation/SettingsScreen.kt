@@ -28,14 +28,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.FontWeight.Companion.Bold
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.jorge.testingandroid.R
 import com.jorge.testingandroid.core.domain.model.ThemeMode
 import com.jorge.testingandroid.core.presentation.components.MarketTopAppBar
+import com.jorge.testingandroid.core.testing.UiTestTag
+import com.jorge.testingandroid.core.testing.UiTestTag.SETTING_IN_STOCK_SWITCH
+import com.jorge.testingandroid.core.testing.UiTestTag.SETTING_TAX_SWITCH
 
 
 @Preview
@@ -45,11 +51,26 @@ fun SettingsScreen(
     settingsViewModel: SettingsViewModel = hiltViewModel()
 ) {
     val uiState by settingsViewModel.uiState.collectAsStateWithLifecycle()
+    SettingsContent(
+        uiState = uiState,
+        onBack = onBack,
+        onInStockOnlyChanged = { newState -> settingsViewModel.setInStockOnly(newState) },
+        onThemeModeChanged = { themeMode -> settingsViewModel.setThemeMode(themeMode)}
 
+    )
+}
+
+@Composable
+fun SettingsContent(
+    uiState: SettingsUiState = SettingsUiState(),
+    onBack: () -> Unit = {},
+    onInStockOnlyChanged: (Boolean) -> Unit = {},
+    onThemeModeChanged: (ThemeMode) -> Unit = {},
+) {
     Scaffold(
         topBar = {
             MarketTopAppBar(
-                title = "Ajustes",
+                title = stringResource(R.string.settings_screen_title),
                 onBackSelected = { onBack() }
             )
         }
@@ -57,6 +78,7 @@ fun SettingsScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .testTag("settings_content")
                 .padding(paddingValues)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -98,20 +120,21 @@ fun SettingsScreen(
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Text(
-                                text = "Solo Productos en Stock",
+                                text = stringResource(R.string.settings_screen_only_stock_title),
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = Bold
                             )
                             Text(
                                 modifier = Modifier,
-                                text = "Muestra solo productos diponibles",
+                                text = stringResource(R.string.settings_screen_only_stock_subtitle),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                         Switch(
+                            modifier = Modifier.testTag(SETTING_IN_STOCK_SWITCH),
                             checked = uiState.inStockOnly,
-                            onCheckedChange = {it-> settingsViewModel.setInStockOnly(it) }
+                            onCheckedChange = onInStockOnlyChanged
                         )
                     }
                     HorizontalDivider()
@@ -125,18 +148,19 @@ fun SettingsScreen(
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Text(
-                                text = "Mostrar impuesto incluido",
+                                text = stringResource(R.string.settings_screen_include_taxes_title),
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.Medium
                             )
                             Text(
                                 modifier = Modifier,
-                                text = "Incluir precios con impuesto incluido",
+                                text = stringResource(R.string.settings_screen_include_taxes_subtitle),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                         Switch(
+                            modifier = Modifier.testTag(SETTING_TAX_SWITCH),
                             checked = false,
                             onCheckedChange = {}
 
@@ -165,7 +189,7 @@ fun SettingsScreen(
                             modifier = Modifier.size(24.dp)
                         )
                         Text(
-                            text = "Apariencia",
+                            text = stringResource(R.string.settings_screen_appearance_title),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.Bold,
@@ -177,13 +201,13 @@ fun SettingsScreen(
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
-                            text = "Tema de la App",
+                            text = stringResource(R.string.settings_screen_appearance_theme_title),
                             style = MaterialTheme.typography.bodyLarge,
                             fontWeight = Bold
                         )
                         Text(
                             modifier = Modifier,
-                            text = "Elige entre modo oscuro, claro o seguir el  del sistema",
+                            text = stringResource(R.string.settings_screen_appearance_theme_subtitle),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -192,20 +216,23 @@ fun SettingsScreen(
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             SegmentedButton(
+                                modifier = Modifier.testTag(UiTestTag.settingsThemeOption("system")),
                                 shape = SegmentedButtonDefaults.itemShape(0, 3),
-                                onClick = {settingsViewModel.setThemeMode(ThemeMode.SYSTEM)},
+                                onClick = {onThemeModeChanged(ThemeMode.SYSTEM)},
                                 selected = uiState.themeMode == ThemeMode.SYSTEM,
                                 label = {Text("Sistema")}
                             )
                             SegmentedButton(
+                                modifier = Modifier.testTag(UiTestTag.settingsThemeOption("dark")),
                                 shape = SegmentedButtonDefaults.itemShape(1, 3),
-                                onClick = {settingsViewModel.setThemeMode(ThemeMode.DARK)},
+                                onClick = {onThemeModeChanged(ThemeMode.DARK)},
                                 selected = uiState.themeMode == ThemeMode.DARK,
                                 label = {Text("Oscuro")}
                             )
                             SegmentedButton(
+                                modifier = Modifier.testTag(UiTestTag.settingsThemeOption("light")),
                                 shape = SegmentedButtonDefaults.itemShape(2, 3),
-                                onClick = {settingsViewModel.setThemeMode(ThemeMode.LIGHT)},
+                                onClick = {onThemeModeChanged(ThemeMode.LIGHT)},
                                 selected = uiState.themeMode == ThemeMode.LIGHT,
                                 label = {Text("Claro")}
                             )
@@ -215,4 +242,15 @@ fun SettingsScreen(
             }
         }
     }
+}
+
+@Preview
+@Composable
+private fun SettingsScreenPreview() {
+    SettingsContent(
+        SettingsUiState(),
+        {},
+        {},
+        {}
+        )
 }

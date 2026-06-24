@@ -1,3 +1,12 @@
 <resources>
     <string name="app_name">TestingAndroid</string>
+
+    <string name="settings_screen_title">Ajustes</string>
+    <string name="settings_screen_only_stock_title">Solo Productos en Stock</string>
+    <string name="settings_screen_only_stock_subtitle">Muestra solo productos diponibles</string>
+    <string name="settings_screen_include_taxes_title">Mostrar impuesto incluido</string>
+    <string name="settings_screen_include_taxes_subtitle">Incluir precios con impuesto incluido</string>
+    <string name="settings_screen_appearance_title">Apariencia</string>
+    <string name="settings_screen_appearance_theme_title">Tema de la App</string>
+    <string name="settings_screen_appearance_theme_subtitle">Elige entre modo oscuro, claro o seguir el  del sistema</string>
 </resources>
