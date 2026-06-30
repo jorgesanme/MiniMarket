@@ -30,6 +30,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jorge.testingandroid.cart.presentation.CartUiState
 import com.jorge.testingandroid.cart.presentation.CartViewModel
+import com.jorge.testingandroid.productList.domain.model.ProductWithPromotions
 import com.jorge.testingandroid.productList.domain.model.SortOption
 import com.jorge.testingandroid.productList.presentation.ProductListUiState.Success
 import com.jorge.testingandroid.productList.presentation.components.FiltersMenu
@@ -66,24 +67,48 @@ fun ProductListScreen(
             else -> 0
         }
     }
+    ProductListContent(
+        uiState = uiState,
+        snackBarHostState = snackBarHostState,
+        isFilterVisible = isFilterVisible,
+        cartItemsCount = cartItemsCount,
+        onFilterSelected = { showFilters -> productListViewModel.setFilterVisible(showFilters)},
+        onSettingsSelected = navigateToSettings,
+        onShoppingCartSelected = navigateToShoppingCart,
+        onNavigateToDetail =  {productWithPromotions ->navigateToDetail(productWithPromotions.product.id)},
+        onCategorySelected = { category -> productListViewModel.setCategorySelected(category)},
+        onSortOptionSelected = { sortOption -> productListViewModel.setOrdesSelected(sortOption)}
+    )
+}
 
+@Composable
+fun ProductListContent(
+    uiState: ProductListUiState,
+    snackBarHostState: SnackbarHostState,
+    isFilterVisible: Boolean,
+    cartItemsCount: Int,
+    onFilterSelected: (Boolean) -> Unit,
+    onSettingsSelected: () -> Unit,
+    onShoppingCartSelected: () -> Unit,
+    onNavigateToDetail: (ProductWithPromotions) -> Unit,
+    onCategorySelected: (String?)->Unit,
+    onSortOptionSelected: (SortOption) -> Unit,
+) {
     Scaffold(
         snackbarHost = { SnackbarHost(snackBarHostState) },
         topBar = {
             HomeTopAppBar(
                 isFilterVisible = isFilterVisible,
                 cartItems = cartItemsCount,
-                onFilterSelected = { showFilters ->
-                    productListViewModel.setFilterVisible(showFilters)
-                },
-                onSettingsSelected = { navigateToSettings() },
-                onShoppingCartSelected = { navigateToShoppingCart() }
+                onFilterSelected = onFilterSelected,
+                onSettingsSelected = onSettingsSelected,
+                onShoppingCartSelected =  onShoppingCartSelected
             )
         }
     ) { paddingValues ->
-        when (val state = uiState) {
+        when (uiState) {
             is ProductListUiState.Error -> {
-                ErrorContainer(paddingValues, state.message)
+                ErrorContainer(paddingValues, uiState.message)
             }
 
             ProductListUiState.Loading -> {
@@ -93,10 +118,10 @@ fun ProductListScreen(
             is Success -> {
                 SuccessContainer(
                     paddingValues,
-                    state,
-                    setCategorySelected = { productListViewModel.setCategorySelected(it)},
-                    onSortSelected = {productListViewModel.setOrdesSelected(it ?: SortOption.NONE)},
-                    onNavigateToDetail = {navigateToDetail(it)},
+                    uiState,
+                    setCategorySelected = onCategorySelected,
+                    onSortSelected =  onSortOptionSelected,
+                    onNavigateToDetail = onNavigateToDetail,
                     isFilterVisible
                 )
             }
@@ -136,8 +161,8 @@ fun SuccessContainer(
     paddingValues: PaddingValues,
     state: Success,
     setCategorySelected: (String?) -> Unit,
-    onSortSelected: (SortOption?) -> Unit,
-    onNavigateToDetail: (String) -> Unit,
+    onSortSelected: (SortOption) -> Unit,
+    onNavigateToDetail: (ProductWithPromotions) -> Unit,
     isFilterVisible: Boolean
 ) {
     Box(
@@ -157,8 +182,8 @@ fun SuccessContainer(
             ) {
                 FiltersMenu(
                     state = state,
-                    onCategorySelected = { category -> setCategorySelected(category) },
-                    onSortSelected = { sortOption -> onSortSelected(sortOption) }
+                    onCategorySelected = setCategorySelected,
+                    onSortSelected = { onSortSelected(it ?: SortOption.NONE)}
                 )
             }
             Text(
@@ -190,7 +215,7 @@ fun SuccessContainer(
             } else {
                 LazyColumn {
                     items(state.products) { item ->
-                        ProductItem(item = item, onClick = {onNavigateToDetail(item.product.id)})
+                        ProductItem(item = item, onClick = onNavigateToDetail)
                     }
                 }
             }
