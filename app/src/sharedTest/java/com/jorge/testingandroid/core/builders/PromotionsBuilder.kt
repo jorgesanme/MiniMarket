@@ -1,4 +1,4 @@
-package com.jorge.testingandroid.productList.presentation.core.builders
+package com.jorge.testingandroid.core.builders
 
 import com.jorge.testingandroid.productList.domain.model.DomainPromotion
 import com.jorge.testingandroid.productList.domain.model.PromotionType

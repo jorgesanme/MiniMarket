@@ -1,4 +1,4 @@
-package com.jorge.testingandroid.productList.presentation.core.builders
+package com.jorge.testingandroid.core.builders
 
 import com.jorge.testingandroid.cart.domain.model.DomainCartItem
 

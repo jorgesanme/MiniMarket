@@ -3,7 +3,7 @@ package com.jorge.testingandroid.cart.domain.usecase
 import com.jorge.testingandroid.cart.domain.repository.CartRepository
 import com.jorge.testingandroid.core.domain.model.ErrorModel
 import com.jorge.testingandroid.productList.domain.repository.ProductRepository
-import com.jorge.testingandroid.productList.presentation.core.builders.product
+import com.jorge.testingandroid.core.builders.product
 import com.jorge.testingandroid.productList.presentation.core.fake.FakeCartRepository
 import com.jorge.testingandroid.productList.presentation.core.fake.FakeProductRepository
 import io.mockk.Runs

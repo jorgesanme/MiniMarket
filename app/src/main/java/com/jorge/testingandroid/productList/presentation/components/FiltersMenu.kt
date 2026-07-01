@@ -15,7 +15,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.jorge.testingandroid.core.testing.UiTestTag
 import com.jorge.testingandroid.productList.domain.model.SortOption
 import com.jorge.testingandroid.productList.presentation.ProductListUiState
 
@@ -30,6 +32,7 @@ fun FiltersMenu(
     Card(
         modifier = modifier
             .fillMaxWidth()
+            .testTag(UiTestTag.FILTERS_MENU)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         elevation = CardDefaults.cardElevation(8.dp)
     ) {

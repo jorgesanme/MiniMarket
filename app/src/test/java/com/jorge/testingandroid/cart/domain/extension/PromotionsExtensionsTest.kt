@@ -1,7 +1,7 @@
 package com.jorge.testingandroid.cart.domain.extension
 
 import com.jorge.testingandroid.productList.domain.model.DomainPromotion
-import com.jorge.testingandroid.productList.presentation.core.builders.promotion
+import com.jorge.testingandroid.core.builders.promotion
 import junit.framework.TestCase.assertEquals
 import org.junit.Test
 import java.time.Instant

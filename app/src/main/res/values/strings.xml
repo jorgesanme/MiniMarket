@@ -9,4 +9,7 @@
     <string name="settings_screen_appearance_title">Apariencia</string>
     <string name="settings_screen_appearance_theme_title">Tema de la App</string>
     <string name="settings_screen_appearance_theme_subtitle">Elige entre modo oscuro, claro o seguir el  del sistema</string>
+    <string name="product_list_screen_error">Error: %1$s</string>
+    <string name="product_list_screen_product_count">%1$d Productos</string>
+    <string name="product_list_screen_empty_product">No hay productos disponibles</string>
 </resources>

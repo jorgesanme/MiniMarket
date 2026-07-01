@@ -26,11 +26,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.jorge.testingandroid.core.testing.UiTestTag.productListItem
 import com.jorge.testingandroid.productList.domain.model.ProductPromotions
 import com.jorge.testingandroid.productList.domain.model.ProductWithPromotions
 import com.jorge.testingandroid.productList.presentation.utils.toLocalPriceAndSimbol
@@ -48,6 +50,7 @@ fun ProductItem(item: ProductWithPromotions, onClick: (ProductWithPromotions) ->
     Card(
         Modifier
             .fillMaxWidth()
+            .testTag(productListItem(product.id))
             .padding(start = 16.dp, end = 16.dp, top = 8.dp)
             .clickable { onClick(item) },
         elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),

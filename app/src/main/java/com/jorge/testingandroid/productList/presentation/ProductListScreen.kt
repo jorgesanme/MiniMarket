@@ -25,11 +25,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.jorge.testingandroid.R
 import com.jorge.testingandroid.cart.presentation.CartUiState
 import com.jorge.testingandroid.cart.presentation.CartViewModel
+import com.jorge.testingandroid.core.testing.UiTestTag.PRODUCT_LIST_ITEMS_LIST
+import com.jorge.testingandroid.core.testing.UiTestTag.PRODUCT_LIST_LOADING
 import com.jorge.testingandroid.productList.domain.model.ProductWithPromotions
 import com.jorge.testingandroid.productList.domain.model.SortOption
 import com.jorge.testingandroid.productList.presentation.ProductListUiState.Success
@@ -84,7 +89,7 @@ fun ProductListScreen(
 @Composable
 fun ProductListContent(
     uiState: ProductListUiState,
-    snackBarHostState: SnackbarHostState,
+    snackBarHostState: SnackbarHostState = remember { SnackbarHostState() },
     isFilterVisible: Boolean,
     cartItemsCount: Int,
     onFilterSelected: (Boolean) -> Unit,
@@ -92,7 +97,7 @@ fun ProductListContent(
     onShoppingCartSelected: () -> Unit,
     onNavigateToDetail: (ProductWithPromotions) -> Unit,
     onCategorySelected: (String?)->Unit,
-    onSortOptionSelected: (SortOption) -> Unit,
+    onSortOptionSelected: (SortOption) -> Unit
 ) {
     Scaffold(
         snackbarHost = { SnackbarHost(snackBarHostState) },
@@ -136,7 +141,7 @@ fun LoadingContainer(paddingValues: PaddingValues) {
             .fillMaxSize()
             .padding(), contentAlignment = Alignment.Center
     ) {
-        CircularProgressIndicator()
+        CircularProgressIndicator(modifier = Modifier.testTag(PRODUCT_LIST_LOADING))
     }
 }
 
@@ -149,7 +154,7 @@ fun ErrorContainer(paddingValues: PaddingValues, message: String) {
         contentAlignment = Alignment.Center
     ) {
         Text(
-            text = "Error: $message",
+            text = stringResource(R.string.product_list_screen_error, message),
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.error
         )
@@ -187,7 +192,10 @@ fun SuccessContainer(
                 )
             }
             Text(
-                text = "${state.products.size} Productos",
+                text = stringResource(
+                    R.string.product_list_screen_product_count,
+                    state.products.size
+                ),
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.secondary
@@ -205,7 +213,7 @@ fun SuccessContainer(
                     ) {
                         Text(text = "🔍", style = MaterialTheme.typography.displayMedium)
                         Text(
-                            text = "No hay productos disponibles",
+                            text = stringResource(R.string.product_list_screen_empty_product),
                             style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.tertiary
                         )
@@ -213,7 +221,7 @@ fun SuccessContainer(
                 }
 
             } else {
-                LazyColumn {
+                LazyColumn(modifier = Modifier.testTag(PRODUCT_LIST_ITEMS_LIST)) {
                     items(state.products) { item ->
                         ProductItem(item = item, onClick = onNavigateToDetail)
                     }

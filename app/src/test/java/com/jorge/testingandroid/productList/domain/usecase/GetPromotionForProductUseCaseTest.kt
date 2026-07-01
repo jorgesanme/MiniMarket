@@ -2,8 +2,8 @@ package com.jorge.testingandroid.productList.domain.usecase
 
 import com.jorge.testingandroid.productList.domain.model.ProductPromotions
 import com.jorge.testingandroid.productList.domain.model.PromotionType
-import com.jorge.testingandroid.productList.presentation.core.builders.product
-import com.jorge.testingandroid.productList.presentation.core.builders.promotion
+import com.jorge.testingandroid.core.builders.product
+import com.jorge.testingandroid.core.builders.promotion
 import org.junit.Assert.*
 import org.junit.Test
 

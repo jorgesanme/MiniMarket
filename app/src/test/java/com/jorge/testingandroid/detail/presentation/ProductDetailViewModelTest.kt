@@ -4,7 +4,7 @@ import app.cash.turbine.test
 import com.jorge.testingandroid.cart.domain.usecase.AddToCartUseCase
 import com.jorge.testingandroid.detail.domain.usecase.GetProductDetailWithPromotionUseCase
 import com.jorge.testingandroid.productList.domain.usecase.GetPromotionForProductUseCase
-import com.jorge.testingandroid.productList.presentation.core.builders.product
+import com.jorge.testingandroid.core.builders.product
 import com.jorge.testingandroid.productList.presentation.core.fake.FakeCartRepository
 import com.jorge.testingandroid.productList.presentation.core.fake.FakeProductRepository
 import com.jorge.testingandroid.productList.presentation.core.fake.FakePromotionRepository
