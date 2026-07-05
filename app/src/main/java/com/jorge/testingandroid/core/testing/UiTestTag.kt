@@ -3,8 +3,12 @@ package com.jorge.testingandroid.core.testing
 import com.jorge.testingandroid.productList.domain.model.SortOption
 
 object UiTestTag {
+    //TOP UP BAR
     const val TOP_APP_BAR_BACK_ICON = "settings_top_bar"
     const val TOP_APP_BAR_COUNTER_BADGE = "counter_badge"
+    const val TOP_APP_BAR_SETTING_ICON =  "settings_icon"
+    const val TOP_APP_BAR_CART_ICON =  "cart_icon"
+    const val TOP_APP_BAR_FILTERS_ICON = "filters_categories_all"
 
     //SETTINGS
     const val SETTING_CONTENT = "settings_content"

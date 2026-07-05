@@ -20,8 +20,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.jorge.testingandroid.core.testing.UiTestTag
 import com.jorge.testingandroid.core.testing.UiTestTag.TOP_APP_BAR_COUNTER_BADGE
-import com.jorge.testingandroid.core.testing.UiTestTag.FILTERS_CATEGORIES_ALL
+import com.jorge.testingandroid.core.testing.UiTestTag.TOP_APP_BAR_SETTING_ICON
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -46,7 +47,7 @@ fun HomeTopAppBar(
         ),
         actions = {
             IconButton(
-                modifier = Modifier.testTag(FILTERS_CATEGORIES_ALL),
+                modifier = Modifier.testTag(UiTestTag.TOP_APP_BAR_FILTERS_ICON),
                 onClick = { onFilterSelected(!isFilterVisible) }
             ) {
                 Icon(
@@ -71,6 +72,7 @@ fun HomeTopAppBar(
                 }
             ) {
                 IconButton(
+                    modifier = Modifier.testTag(UiTestTag.TOP_APP_BAR_CART_ICON),
                     onClick = { onShoppingCartSelected() }
                 ) {
                     Icon(
@@ -81,7 +83,9 @@ fun HomeTopAppBar(
                 }
             }
             IconButton(
-                modifier = Modifier.padding(end = 4.dp),
+                modifier = Modifier
+                    .padding(end = 4.dp)
+                    .testTag(TOP_APP_BAR_SETTING_ICON),
                 onClick = { onSettingsSelected() }
             ) {
                 Icon(

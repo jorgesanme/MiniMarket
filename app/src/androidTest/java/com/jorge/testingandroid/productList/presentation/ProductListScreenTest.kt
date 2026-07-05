@@ -2,6 +2,7 @@ package com.jorge.testingandroid.productList.presentation
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasTestTag
@@ -16,8 +17,12 @@ import com.jorge.testingandroid.core.mothers.ProductMother.coffee
 import com.jorge.testingandroid.core.mothers.ProductMother.milk
 import com.jorge.testingandroid.core.mothers.uistate.ProductListUiStateMother
 import com.jorge.testingandroid.core.testing.UiTestTag
+import com.jorge.testingandroid.core.testing.UiTestTag.FILTERS_MENU
 import com.jorge.testingandroid.core.testing.UiTestTag.PRODUCT_LIST_ITEMS_LIST
 import com.jorge.testingandroid.core.testing.UiTestTag.PRODUCT_LIST_LOADING
+import com.jorge.testingandroid.core.testing.UiTestTag.TOP_APP_BAR_CART_ICON
+import com.jorge.testingandroid.core.testing.UiTestTag.TOP_APP_BAR_FILTERS_ICON
+import com.jorge.testingandroid.core.testing.UiTestTag.TOP_APP_BAR_SETTING_ICON
 import com.jorge.testingandroid.core.testing.UiTestTag.productListCategory
 import com.jorge.testingandroid.core.testing.UiTestTag.productListItem
 import com.jorge.testingandroid.core.testing.UiTestTag.productListSortOption
@@ -29,10 +34,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class ProductListScreenTest {
-
     @get:Rule(0)
     val composeRule = createAndroidComposeRule<ComponentActivity>()
-
     private fun createProductListScreen(
         uiState: ProductListUiState = ProductListUiStateMother.success(),
         isFilterVisible: Boolean = true,
@@ -173,5 +176,51 @@ class ProductListScreenTest {
         createProductListScreen (cartItemsCount = 123)
         composeRule.onNodeWithTag(UiTestTag.TOP_APP_BAR_COUNTER_BADGE).assertIsDisplayed()
         composeRule.onNodeWithText("99+").assertIsDisplayed()
+    }
+
+    @Test
+    fun givenFilterVisible_whenToggleClicked_thenEmitFalse()= runTest {
+        var emitted: Boolean = true
+        createProductListScreen(isFilterVisible = true, onFilterSelected = {emitted = it})
+        composeRule.onNodeWithTag(TOP_APP_BAR_FILTERS_ICON).performClick()
+        assertEquals(emitted, false)
+    }
+
+    @Test
+    fun givenFilterHidden_whenToggleClicked_thenEmitTrue()= runTest {
+        var emitted: Boolean? = null
+        createProductListScreen(isFilterVisible = false, onFilterSelected = {emitted = it})
+        composeRule.onNodeWithTag(TOP_APP_BAR_FILTERS_ICON).performClick()
+        assertEquals(emitted, true)
+    }
+
+    @Test
+    fun givenFilterHidden_whenToggleClicked_thenEmitTrue2()= runTest {
+        var emitted: Boolean? = null
+        createProductListScreen(isFilterVisible = false, onFilterSelected = {emitted = it})
+        composeRule.onNodeWithTag(TOP_APP_BAR_FILTERS_ICON).performClick()
+        assertEquals(emitted, true)
+    }
+
+    @Test
+    fun givenProductListRendered_whenSettingsIconClicked_thenEmitCallback()= runTest {
+        var settingsClicked = false
+        createProductListScreen(onSettingsSelected = {settingsClicked = true})
+        composeRule.onNodeWithTag(TOP_APP_BAR_SETTING_ICON).performClick()
+        assertEquals(true, settingsClicked)
+    }
+
+    @Test
+    fun givenProductListRendered_whenCartIconClicked_thenEmitCallback()= runTest {
+        var cartClicked = false
+        createProductListScreen(onShoppingCartSelected = {cartClicked = true})
+        composeRule.onNodeWithTag(TOP_APP_BAR_CART_ICON).performClick()
+        assertEquals(true, cartClicked)
+    }
+
+    @Test
+    fun givenErrorState_whenRendered_thenFilterIsNotVisible()= runTest {
+        createProductListScreen( uiState = ProductListUiStateMother.error("cascotazo"))
+        composeRule.onNodeWithTag(FILTERS_MENU).assertIsNotDisplayed()
     }
 }
