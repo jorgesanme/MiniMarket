@@ -18,6 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.jorge.testingandroid.core.testing.UiTestTag
+import com.jorge.testingandroid.core.testing.UiTestTag.productListCategory
+import com.jorge.testingandroid.core.testing.UiTestTag.productListSortOption
 import com.jorge.testingandroid.productList.domain.model.SortOption
 import com.jorge.testingandroid.productList.presentation.ProductListUiState
 
@@ -48,12 +50,14 @@ fun FiltersMenu(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 FilterChip(
+                    modifier= Modifier.testTag(productListCategory(null)),
                     selected = state.selectedCategory == null,
                     onClick = { onCategorySelected(null) },
                     label = { Text(text = "Todas", style = MaterialTheme.typography.labelSmall) }
                 )
                 state.categories.forEach { category ->
                     FilterChip(
+                        modifier = Modifier.testTag(productListCategory(category)),
                         selected = category.equals(state.selectedCategory, ignoreCase = true),
                         onClick = { onCategorySelected(category) },
                         label = {
@@ -81,7 +85,9 @@ fun FiltersMenu(
                             style = MaterialTheme.typography.labelSmall
                         )
                     },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag(productListSortOption(SortOption.PRICE_ASC))
                 )
                 FilterChip(
                     selected = state.sortOption == SortOption.PRICE_DESC,
@@ -92,7 +98,9 @@ fun FiltersMenu(
                             style = MaterialTheme.typography.labelSmall
                         )
                     },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag(productListSortOption(SortOption.PRICE_DESC))
                 )
                 FilterChip(
                     selected = state.sortOption == SortOption.DISCOUNT,
@@ -103,7 +111,9 @@ fun FiltersMenu(
                             style = MaterialTheme.typography.labelSmall
                         )
                     },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag(productListSortOption(SortOption.DISCOUNT))
                 )
             }
         }

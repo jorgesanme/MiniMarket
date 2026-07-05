@@ -17,8 +17,11 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.jorge.testingandroid.core.testing.UiTestTag.TOP_APP_BAR_COUNTER_BADGE
+import com.jorge.testingandroid.core.testing.UiTestTag.FILTERS_CATEGORIES_ALL
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -43,6 +46,7 @@ fun HomeTopAppBar(
         ),
         actions = {
             IconButton(
+                modifier = Modifier.testTag(FILTERS_CATEGORIES_ALL),
                 onClick = { onFilterSelected(!isFilterVisible) }
             ) {
                 Icon(
@@ -56,7 +60,7 @@ fun HomeTopAppBar(
                 modifier = Modifier.padding(end = 4.dp),
                 badge = {
                     if(cartItems >0){
-                        Badge {
+                        Badge(modifier = Modifier.testTag(TOP_APP_BAR_COUNTER_BADGE)) {
                             Text(
                                 text = if(cartItems>99) "99+" else cartItems.toString(),
                                 style = MaterialTheme.typography.labelSmall,

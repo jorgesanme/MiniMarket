@@ -2,10 +2,13 @@ package com.jorge.testingandroid.productList.presentation
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import com.jorge.testingandroid.core.mothers.ProductMother.bread
@@ -15,12 +18,15 @@ import com.jorge.testingandroid.core.mothers.uistate.ProductListUiStateMother
 import com.jorge.testingandroid.core.testing.UiTestTag
 import com.jorge.testingandroid.core.testing.UiTestTag.PRODUCT_LIST_ITEMS_LIST
 import com.jorge.testingandroid.core.testing.UiTestTag.PRODUCT_LIST_LOADING
+import com.jorge.testingandroid.core.testing.UiTestTag.productListCategory
 import com.jorge.testingandroid.core.testing.UiTestTag.productListItem
+import com.jorge.testingandroid.core.testing.UiTestTag.productListSortOption
 import com.jorge.testingandroid.productList.domain.model.ProductWithPromotions
 import com.jorge.testingandroid.productList.domain.model.SortOption
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class ProductListScreenTest {
 
@@ -86,5 +92,86 @@ class ProductListScreenTest {
     fun givenSuccessState_whenRendered_thenShowEmptyState()= runTest {
         createProductListScreen( uiState = ProductListUiStateMother.success(products = emptyList()))
         composeRule.onNodeWithText("No hay productos disponibles").assertIsDisplayed()
+    }
+
+    @Test
+    fun givenNotCategorySelected_whenRendered_thenMarkAllCategories() = runTest {
+        createProductListScreen( uiState = ProductListUiStateMother.success(selectedCategory = null))
+        composeRule.onNodeWithTag(productListCategory(null)).assertIsSelected()
+    }
+
+    @Test
+    fun givenCategorySelected_whenRendered_thenMarkThatChipCategory() = runTest {
+        createProductListScreen( uiState = ProductListUiStateMother.success(selectedCategory = "drinks"))
+        composeRule.onNodeWithTag(productListCategory("drinks")).assertIsSelected()
+    }
+
+    @Test
+    fun givenNotSortOptionSelected_whenRendered_thenMarkNoneSortOption() = runTest {
+        createProductListScreen( uiState = ProductListUiStateMother.success(sortOption = SortOption.NONE))
+        composeRule.onNodeWithTag(productListSortOption(SortOption.PRICE_DESC)).assertIsNotSelected()
+        composeRule.onNodeWithTag(productListSortOption(SortOption.PRICE_ASC)).assertIsNotSelected()
+        composeRule.onNodeWithTag(productListSortOption(SortOption.DISCOUNT)).assertIsNotSelected()
+    }
+
+    @Test
+    fun givenSortOptionDESCSelected_whenRendered_thenMarkChipSortOptionPrice_DESC() = runTest {
+        createProductListScreen( uiState = ProductListUiStateMother.success(sortOption = SortOption.PRICE_DESC))
+        composeRule.onNodeWithTag(productListSortOption(SortOption.PRICE_DESC)).assertIsSelected()
+        composeRule.onNodeWithTag(productListSortOption(SortOption.PRICE_ASC)).assertIsNotSelected()
+        composeRule.onNodeWithTag(productListSortOption(SortOption.DISCOUNT)).assertIsNotSelected()
+    }
+
+    @Test
+    fun givenSortOptionASCSelected_whenRendered_thenMarkChipSortOptionPrice_ASC() = runTest {
+        createProductListScreen( uiState = ProductListUiStateMother.success(sortOption = SortOption.PRICE_ASC))
+        composeRule.onNodeWithTag(productListSortOption(SortOption.PRICE_ASC)).assertIsSelected()
+        composeRule.onNodeWithTag(productListSortOption(SortOption.PRICE_DESC)).assertIsNotSelected()
+        composeRule.onNodeWithTag(productListSortOption(SortOption.DISCOUNT)).assertIsNotSelected()
+    }
+
+    @Test
+    fun givenSortOptionDISCOUNTSelected_whenRendered_thenMarkChipSortOptionDISCOUNT() = runTest {
+        createProductListScreen( uiState = ProductListUiStateMother.success(sortOption = SortOption.DISCOUNT))
+        composeRule.onNodeWithTag(productListSortOption(SortOption.DISCOUNT)).assertIsSelected()
+        composeRule.onNodeWithTag(productListSortOption(SortOption.PRICE_DESC)).assertIsNotSelected()
+        composeRule.onNodeWithTag(productListSortOption(SortOption.PRICE_ASC)).assertIsNotSelected()
+    }
+
+    @Test
+    fun givenSortOptionNONE_whenRenderedAndPerformClick_thenMarkChipSortOptionAndChangeState() = runTest {
+        val sortOptionOnClick = SortOption.PRICE_ASC
+        var onSortOptionSelected = SortOption.NONE
+        createProductListScreen(
+            uiState = ProductListUiStateMother.success(sortOption = SortOption.NONE),
+            onSortOptionSelected = {newSortOption -> onSortOptionSelected = newSortOption }
+        )
+        composeRule.onNodeWithTag(productListSortOption(SortOption.PRICE_ASC)).assertIsNotSelected()
+
+        composeRule.onNodeWithTag(productListSortOption(SortOption.PRICE_ASC)).performClick()
+        assertEquals(onSortOptionSelected, sortOptionOnClick)
+        // par poder testear el cambio, es necesario capturar un snapshot del estado antes y despues
+//        composeRule.onNodeWithTag(productListSortOption(SortOption.PRICE_ASC)).assertIsSelected()
+    }
+
+    @Test
+    fun givenCartItemCountZero_whenRendered_thenHideCounterBudge() = runTest {
+        createProductListScreen (cartItemsCount = 0)
+        composeRule.onNodeWithTag(UiTestTag.TOP_APP_BAR_COUNTER_BADGE).assertDoesNotExist()
+
+    }
+
+    @Test
+    fun givenCartItemCountPositive_whenRendered_thenShowCounterBudge() = runTest {
+        createProductListScreen (cartItemsCount = 3)
+        composeRule.onNodeWithTag(UiTestTag.TOP_APP_BAR_COUNTER_BADGE).assertIsDisplayed()
+        composeRule.onNodeWithText("3").assertIsDisplayed()
+    }
+
+    @Test
+    fun givenCartItemCountWithHundred_whenRendered_thenShowCounterBudgeWith99Plus() = runTest {
+        createProductListScreen (cartItemsCount = 123)
+        composeRule.onNodeWithTag(UiTestTag.TOP_APP_BAR_COUNTER_BADGE).assertIsDisplayed()
+        composeRule.onNodeWithText("99+").assertIsDisplayed()
     }
 }
