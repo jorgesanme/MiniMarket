@@ -142,7 +142,7 @@ class ProductListScreenTest {
     }
 
     @Test
-    fun givenSortOptionNONE_whenRenderedAndPerformClick_thenMarkChipSortOptionAndChangeState() = runTest {
+    fun givenSortOptionNONE_whenRenderedAndPerformClickPriceAsc_thenMarkChipSortOptionAndChangeState() = runTest {
         val sortOptionOnClick = SortOption.PRICE_ASC
         var onSortOptionSelected = SortOption.NONE
         createProductListScreen(
@@ -152,6 +152,38 @@ class ProductListScreenTest {
         composeRule.onNodeWithTag(productListSortOption(SortOption.PRICE_ASC)).assertIsNotSelected()
 
         composeRule.onNodeWithTag(productListSortOption(SortOption.PRICE_ASC)).performClick()
+        assertEquals(onSortOptionSelected, sortOptionOnClick)
+        // par poder testear el cambio, es necesario capturar un snapshot del estado antes y despues
+//        composeRule.onNodeWithTag(productListSortOption(SortOption.PRICE_ASC)).assertIsSelected()
+    }
+
+    @Test
+    fun givenSortOptionNONE_whenRenderedAndPerformClickPriceDes_thenMarkChipSortOptionAndChangeState() = runTest {
+        val sortOptionOnClick = SortOption.PRICE_DESC
+        var onSortOptionSelected = SortOption.NONE
+        createProductListScreen(
+            uiState = ProductListUiStateMother.success(sortOption = SortOption.NONE),
+            onSortOptionSelected = {newSortOption -> onSortOptionSelected = newSortOption }
+        )
+        composeRule.onNodeWithTag(productListSortOption(SortOption.PRICE_DESC)).assertIsNotSelected()
+
+        composeRule.onNodeWithTag(productListSortOption(SortOption.PRICE_DESC)).performClick()
+        assertEquals(onSortOptionSelected, sortOptionOnClick)
+        // par poder testear el cambio, es necesario capturar un snapshot del estado antes y despues
+//        composeRule.onNodeWithTag(productListSortOption(SortOption.PRICE_ASC)).assertIsSelected()
+    }
+
+    @Test
+    fun givenSortOptionNONE_whenRenderedAndPerformClickDiscount_thenMarkChipSortOptionAndChangeState() = runTest {
+        val sortOptionOnClick = SortOption.DISCOUNT
+        var onSortOptionSelected = SortOption.NONE
+        createProductListScreen(
+            uiState = ProductListUiStateMother.success(sortOption = SortOption.NONE),
+            onSortOptionSelected = {newSortOption -> onSortOptionSelected = newSortOption }
+        )
+        composeRule.onNodeWithTag(productListSortOption(SortOption.DISCOUNT)).assertIsNotSelected()
+
+        composeRule.onNodeWithTag(productListSortOption(SortOption.DISCOUNT)).performClick()
         assertEquals(onSortOptionSelected, sortOptionOnClick)
         // par poder testear el cambio, es necesario capturar un snapshot del estado antes y despues
 //        composeRule.onNodeWithTag(productListSortOption(SortOption.PRICE_ASC)).assertIsSelected()
