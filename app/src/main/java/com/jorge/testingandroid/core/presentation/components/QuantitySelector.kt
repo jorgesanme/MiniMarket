@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
@@ -27,14 +28,20 @@ fun QuantitySelector(
     canIncrease: Boolean,
     canDecrease: Boolean,
     onIncrease: () -> Unit,
-    onDecrease: () -> Unit
+    onDecrease: () -> Unit,
+    onIncreaseTestTag: String? = null,
+    onDecreaseTestTag: String? = null
 ) {
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        IconButton(onClick = { onDecrease() }, modifier = Modifier.size(36.dp), enabled = canDecrease) {
+        IconButton(
+            onClick = { onDecrease() },
+            modifier = Modifier.size(36.dp).then(onDecreaseTestTag?.let { Modifier.testTag(it) } ?: Modifier),
+            enabled = canDecrease
+        ) {
             Icon(
                 imageVector = Icons.Default.Remove,
                 contentDescription = "Decrease",
@@ -54,10 +61,16 @@ fun QuantitySelector(
                 )
             }
         }
-        IconButton(onClick = { onIncrease() }, Modifier.size(36.dp), enabled = canIncrease) {
+        IconButton(
+            modifier = Modifier
+                .size(36.dp)
+                .then(onIncreaseTestTag?.let { Modifier.testTag(it) } ?: Modifier),
+            onClick = { onIncrease() },
+            enabled = canIncrease
+        ) {
             Icon(
                 imageVector = Icons.Default.Add,
-                contentDescription = "Decrease",
+                contentDescription = "Increase",
                 modifier.size(20.dp)
             )
         }

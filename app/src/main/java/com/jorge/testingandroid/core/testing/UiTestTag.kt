@@ -25,9 +25,23 @@ object UiTestTag {
     fun productListItem(productId: String) = "product_list_item_$productId"
 
     //Filters Screen
-
     const val FILTERS_CATEGORIES_ALL = "filters_categories_all"
 
     fun productListCategory(category: String?) = "product_list_category_${category ?: "all"}"
     fun productListSortOption(sortOption: SortOption?) = "product_list_sort_option_${sortOption?.name ?: "NONE"}"
+
+
+    //CartScreen
+
+    const val CART_CONTENT_LOADING = "cart_progress_bar"
+    const val CART_CONTENT_ERROR_BUTTON = "cart_content_error_button"
+    const val CART_CONTENT_ERROR_BUTTON_CLICKED = "cart_content_error_button_CLICKED"
+    const val CART_CONTENT_EMPTY = "cart_content_empty"
+
+    const val CART_ITEM_CARD_CONTAINER = "cart_item_card_container"
+
+    fun cartItemTag(productId: String) = "cart_item_$productId"
+    fun cartQuantityIncrease(productId: String) = "cart_quantity_increase_$productId"
+    fun cartQuantityDecrease(productId: String) = "cart_quantity_decrease_$productId"
+
 }

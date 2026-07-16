@@ -47,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
@@ -57,6 +58,10 @@ import com.jorge.testingandroid.cart.domain.model.DomainCartSummary
 import com.jorge.testingandroid.cart.presentation.model.CartItemWithPromotions
 import com.jorge.testingandroid.core.presentation.components.MarketTopAppBar
 import com.jorge.testingandroid.core.presentation.components.QuantitySelector
+import com.jorge.testingandroid.core.testing.UiTestTag
+import com.jorge.testingandroid.core.testing.UiTestTag.cartItemTag
+import com.jorge.testingandroid.core.testing.UiTestTag.cartQuantityDecrease
+import com.jorge.testingandroid.core.testing.UiTestTag.cartQuantityIncrease
 import com.jorge.testingandroid.productList.domain.model.ProductPromotions
 import com.jorge.testingandroid.productList.presentation.utils.toLocalPriceAndSimbol
 
@@ -98,7 +103,7 @@ fun CartScreen(
 @Composable
 fun CartContent(
     uiState: CartUiState,
-    snackbarHostState: SnackbarHostState,
+    snackbarHostState: SnackbarHostState = SnackbarHostState(),
     onBack: () -> Unit,
     onRefresh: () -> Unit,
     onIncreaseQuantity: (String, Int) -> Unit,
@@ -153,7 +158,7 @@ fun CartSuccessStateScreen(
         AnimatedContent(state.cartItems.isEmpty()) { isEmpty ->
             if (isEmpty) {
                 Column(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().testTag(UiTestTag.CART_CONTENT_EMPTY),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -243,7 +248,7 @@ fun CartItemCard(
     }
 
     SwipeToDismissBox(
-        modifier = modifier,
+        modifier = modifier.testTag(cartItemTag(product.id)),
         state = dismissState,
         enableDismissFromStartToEnd = false,
         backgroundContent = {
@@ -359,7 +364,9 @@ fun CartItemCard(
                             canIncrease = cartItem.quantity < product.stock,
                             canDecrease = cartItem.quantity > 1,
                             onIncrease = { onIncreaseQuantity(product.id, cartItem.quantity) },
-                            onDecrease = { onDecreaseQuantity(product.id, cartItem.quantity) }
+                            onDecrease = { onDecreaseQuantity(product.id, cartItem.quantity) },
+                            onIncreaseTestTag = cartQuantityIncrease(product.id),
+                            onDecreaseTestTag = cartQuantityDecrease(product.id)
                         )
                     }
                 }
@@ -385,8 +392,10 @@ fun CartErrorStateScreen(
             color = MaterialTheme.colorScheme.error
         )
         Spacer(Modifier.height(16.dp))
-        Button(onClick = { onRetrySelected() }) {
-            Text("Recargar carrito")
+        Button(
+            modifier= Modifier.testTag(UiTestTag.CART_CONTENT_ERROR_BUTTON),
+            onClick = { onRetrySelected() }) {
+            Text(text = "Recargar carrito")
         }
     }
 }
@@ -397,7 +406,9 @@ fun CartLoadingStateScreen(modifier: Modifier) {
         modifier = modifier,
         contentAlignment = Alignment.Center
     ) {
-        CircularProgressIndicator()
+        CircularProgressIndicator(
+            modifier = Modifier.testTag(UiTestTag.CART_CONTENT_LOADING)
+        )
     }
 }
 
