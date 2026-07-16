@@ -42,7 +42,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -60,7 +59,6 @@ import com.jorge.testingandroid.core.presentation.components.MarketTopAppBar
 import com.jorge.testingandroid.core.presentation.components.QuantitySelector
 import com.jorge.testingandroid.productList.domain.model.ProductPromotions
 import com.jorge.testingandroid.productList.presentation.utils.toLocalPriceAndSimbol
-import kotlinx.coroutines.launch
 
 @Composable
 fun CartScreen(
@@ -69,8 +67,6 @@ fun CartScreen(
 ) {
     val uiState by cartViewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-
-    val scope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
         cartViewModel.event.collect { event ->
@@ -82,6 +78,33 @@ fun CartScreen(
         }
     }
 
+    CartContent(
+        uiState = uiState,
+        snackbarHostState = snackbarHostState,
+        onBack = onBack,
+        onRefresh = { cartViewModel.refresh() },
+        onIncreaseQuantity = { productId, quantity ->
+            cartViewModel.increaseQuantity(productId, quantity)
+                             },
+        onDecreaseQuantity = { productId, quantity ->
+            cartViewModel.decreaseQuantity(productId, quantity)
+        },
+        onRemoveFromCart = { productId->
+            cartViewModel.removeFromCart(productId)
+        }
+    )
+}
+
+@Composable
+fun CartContent(
+    uiState: CartUiState,
+    snackbarHostState: SnackbarHostState,
+    onBack: () -> Unit,
+    onRefresh: () -> Unit,
+    onIncreaseQuantity: (String, Int) -> Unit,
+    onDecreaseQuantity: (String, Int) -> Unit,
+    onRemoveFromCart: (String) -> Unit
+){
     Scaffold(
         topBar = { MarketTopAppBar(title = "Carrito", onBackSelected = { onBack() }) },
         snackbarHost = { SnackbarHost(snackbarHostState) }
@@ -98,27 +121,18 @@ fun CartScreen(
             is CartUiState.Error -> {
                 CartErrorStateScreen(
                     modifier = Modifier.padding(paddingValues),
-                    errorMessage = (uiState as CartUiState.Error).message,
-                    onRetrySelected = { cartViewModel.refresh() }
+                    errorMessage = uiState.message,
+                    onRetrySelected = onRefresh
                 )
             }
 
             is CartUiState.Success -> {
                 CartSuccessStateScreen(
                     modifier = Modifier.padding(paddingValues),
-                    state = (uiState as CartUiState.Success),
-                    onIncreaseQuantity = { productId, quantity ->
-                        cartViewModel.increaseQuantity(productId, quantity)
-                    },
-                    onDecreaseQuantity = { productId, quantity ->
-                        cartViewModel.decreaseQuantity(productId, quantity)
-                    },
-                    onRemoveFromCart = { productId, productName ->
-                        cartViewModel.removeFromCart(productId)
-                        scope.launch {
-                            snackbarHostState.showSnackbar("$productName\nEliminado del carrito")
-                        }
-                    },
+                    state = uiState,
+                    onIncreaseQuantity = onIncreaseQuantity,
+                    onDecreaseQuantity = onDecreaseQuantity,
+                    onRemoveFromCart = onRemoveFromCart
                 )
             }
         }
@@ -131,7 +145,7 @@ fun CartSuccessStateScreen(
     state: CartUiState.Success,
     onIncreaseQuantity: (String, Int) -> Unit,
     onDecreaseQuantity: (String, Int) -> Unit,
-    onRemoveFromCart: (String, String) -> Unit
+    onRemoveFromCart: (String) -> Unit
 ) {
     Column(
         modifier = modifier.fillMaxSize(),
@@ -173,24 +187,15 @@ fun CartSuccessStateScreen(
                         CartItemCard(
                             modifier = Modifier.animateItem(),
                             itemWithProduct = itemWithProduct,
-                            onIncreaseQuantity = { productId, quantity ->
-                                onIncreaseQuantity(productId, quantity)
-                            },
-                            onDecreaseQuantity = { productId, quantity ->
-                                onDecreaseQuantity(productId, quantity)
-                            },
-                            onRemoveFromCart = { productId, producName ->
-                                onRemoveFromCart(
-                                    productId,
-                                    producName
-                                )
-                            }
+                            onIncreaseQuantity = onIncreaseQuantity,
+                            onDecreaseQuantity = onDecreaseQuantity,
+                            onRemoveFromCart = onRemoveFromCart
                         )
                     }
                 }
             }
         }
-        if (state.cartItems.isNotEmpty() && (state.summary != null)) {
+        if (state.cartItems.isNotEmpty()) {
             CartSummaryCard(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -207,7 +212,7 @@ fun CartItemCard(
     itemWithProduct: CartItemWithPromotions,
     onIncreaseQuantity: (String, Int) -> Unit,
     onDecreaseQuantity: (String, Int) -> Unit,
-    onRemoveFromCart: (String, String) -> Unit
+    onRemoveFromCart: (String) -> Unit
 ) {
     val product = itemWithProduct.item.product
     val promotion = itemWithProduct.item.promotions
@@ -232,7 +237,7 @@ fun CartItemCard(
     val dismissState = rememberSwipeToDismissBoxState()
     LaunchedEffect(dismissState.currentValue) {
         if (dismissState.currentValue == SwipeToDismissBoxValue.EndToStart) {
-            onRemoveFromCart(product.id, product.name)
+            onRemoveFromCart(product.id)
             dismissState.snapTo(SwipeToDismissBoxValue.Settled)
         }
     }
