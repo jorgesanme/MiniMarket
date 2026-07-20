@@ -19,7 +19,7 @@
     <string name="snack_bar_text_item_added_to_cart">%1$s\nAñadido al carrito</string>
     <string name="progress_indicator_text_loading">Cargando...</string>
     <string name="content_description_product_name_text">Imagen del producto %1$s</string>
-    <string name="promotion_type_text">%1$d% Dto</string>
+    <string name="promotion_type_text">%1$s%% Dto</string>
     <string name="promo_type_label">PROMO: %1$s</string>
     <string name="details_stock_available_text">Stock disponible</string>
     <string name="no_stock_available_text">Sin Stock</string>

@@ -1,5 +1,6 @@
 package com.jorge.testingandroid.detail.presentation
 
+import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,6 +46,7 @@ import com.jorge.testingandroid.core.presentation.components.MarketTopAppBar
 import com.jorge.testingandroid.detail.presentation.components.AddToShoppingCartButton
 import com.jorge.testingandroid.productList.domain.model.ProductPromotions
 import com.jorge.testingandroid.productList.presentation.utils.toLocalPriceAndSimbol
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 @Composable
@@ -55,7 +57,6 @@ fun ProductDetailScreen(
 ) {
     val uiState by productDetailViewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
     val context = LocalContext.current.applicationContext
 
     LaunchedEffect(productId) {
@@ -84,6 +85,19 @@ fun ProductDetailScreen(
         }
     }
 
+    ProductDetailScreenContent(context, uiState, snackbarHostState, onBack, productDetailViewModel)
+
+}
+
+@Composable
+fun ProductDetailScreenContent(
+    context: Context,
+    uiState: ProductDetailUiState,
+    snackbarHostState: SnackbarHostState,
+    onBack: () -> Unit,
+    productDetailViewModel: ProductDetailViewModel,
+    scope: CoroutineScope = rememberCoroutineScope()
+) {
     Scaffold(
         topBar = {
             MarketTopAppBar(
@@ -102,7 +116,8 @@ fun ProductDetailScreen(
                             context.getString(
                                 R.string.snack_bar_text_item_added_to_cart,
                                 uiState.item?.product?.name
-                            ))
+                            )
+                        )
                     }
                 }
             )
@@ -213,11 +228,10 @@ fun ProductDetailScreen(
                                         shape = RoundedCornerShape(8.dp),
                                         color = MaterialTheme.colorScheme.errorContainer
                                     ) {
-                                        val promotion = promotion as ProductPromotions.Percent
                                         Text(
                                             text = stringResource(
                                                 R.string.promotion_type_text,
-                                                promotion.percent.toInt()
+                                                (promotion as ProductPromotions.Percent).percent.toInt()
                                             ),
                                             modifier = Modifier.padding(
                                                 horizontal = 12.dp,
