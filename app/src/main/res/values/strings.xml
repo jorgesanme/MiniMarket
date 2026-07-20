@@ -12,4 +12,15 @@
     <string name="product_list_screen_error">Error: %1$s</string>
     <string name="product_list_screen_product_count">%1$d Productos</string>
     <string name="product_list_screen_empty_product">No hay productos disponibles</string>
+    <string name="snack_bar_text_not_enough_stock">No hay suficiente Stock</string>
+    <string name="snack_bar_text_no_internet_connection_try_again">No hay conexión a internet, compruebe su conexión y vuelva a intentarlo</string>
+    <string name="snack_bar_text_unknown_error">Chaaacho!!! no se que ha pasado. Error desconocido</string>
+    <string name="snackbar_text_item_added">Añadido al carrito</string>
+    <string name="snack_bar_text_item_added_to_cart">%1$s\nAñadido al carrito</string>
+    <string name="progress_indicator_text_loading">Cargando...</string>
+    <string name="content_description_product_name_text">Imagen del producto %1$s</string>
+    <string name="promotion_type_text">%1$d% Dto</string>
+    <string name="promo_type_label">PROMO: %1$s</string>
+    <string name="details_stock_available_text">Stock disponible</string>
+    <string name="no_stock_available_text">Sin Stock</string>
 </resources>

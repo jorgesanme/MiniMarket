@@ -32,12 +32,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import com.jorge.testingandroid.R
 import com.jorge.testingandroid.core.presentation.components.MarketTopAppBar
 import com.jorge.testingandroid.detail.presentation.components.AddToShoppingCartButton
 import com.jorge.testingandroid.productList.domain.model.ProductPromotions
@@ -53,6 +56,7 @@ fun ProductDetailScreen(
     val uiState by productDetailViewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current.applicationContext
 
     LaunchedEffect(productId) {
         productDetailViewModel.loadProduct(productId)
@@ -62,19 +66,19 @@ fun ProductDetailScreen(
         productDetailViewModel.event.collect { event ->
             when (event) {
                 ProductDetailEvent.INSUFFICIENT_STOCK_ERROR -> {
-                    snackbarHostState.showSnackbar("No hay suficiente Stock")
+                    snackbarHostState.showSnackbar(context.getString(R.string.snack_bar_text_not_enough_stock))
                 }
 
                 ProductDetailEvent.NETWORK_ERROR -> {
-                    snackbarHostState.showSnackbar("No hay conexión a internet, compruebe su conexión y vuelva a intentarlo")
+                    snackbarHostState.showSnackbar(context.getString(R.string.snack_bar_text_no_internet_connection_try_again))
                 }
 
                 ProductDetailEvent.UNKNOWN_ERROR -> {
-                    snackbarHostState.showSnackbar("Chaaacho!!! no se que ha pasado. Error desconocido")
+                    snackbarHostState.showSnackbar(context.getString(R.string.snack_bar_text_unknown_error))
                 }
 
                 ProductDetailEvent.SUCCESS -> {
-                    snackbarHostState.showSnackbar("Añadido al carrito")
+                    snackbarHostState.showSnackbar(context.getString(R.string.snackbar_text_item_added))
                 }
             }
         }
@@ -94,7 +98,11 @@ fun ProductDetailScreen(
                 addToShoppingCart = {
                     productDetailViewModel.addToCard()
                     scope.launch {
-                        snackbarHostState.showSnackbar("${uiState.item?.product?.name}\nAñadido al carrito")
+                        snackbarHostState.showSnackbar(
+                            context.getString(
+                                R.string.snack_bar_text_item_added_to_cart,
+                                uiState.item?.product?.name
+                            ))
                     }
                 }
             )
@@ -113,7 +121,7 @@ fun ProductDetailScreen(
                 ) {
                     Column {
                         CircularProgressIndicator()
-                        Text("Cargando...")
+                        Text(stringResource(R.string.progress_indicator_text_loading))
                     }
                 }
             } else {
@@ -147,7 +155,10 @@ fun ProductDetailScreen(
                                 AsyncImage(
                                     modifier = Modifier.fillMaxWidth(),
                                     model = product.imageUrl,
-                                    contentDescription = "Imagen del producto ${product.name}",
+                                    contentDescription = stringResource(
+                                        R.string.content_description_product_name_text,
+                                        product.name
+                                    ),
                                     contentScale = ContentScale.Crop,
                                     placeholder = rememberVectorPainter(Icons.Default.ImageSearch),
                                     error = rememberVectorPainter(Icons.Default.ImageNotSupported),
@@ -202,8 +213,12 @@ fun ProductDetailScreen(
                                         shape = RoundedCornerShape(8.dp),
                                         color = MaterialTheme.colorScheme.errorContainer
                                     ) {
+                                        val promotion = promotion as ProductPromotions.Percent
                                         Text(
-                                            text = "${(promotion as ProductPromotions.Percent).percent.toInt()}% Dto",
+                                            text = stringResource(
+                                                R.string.promotion_type_text,
+                                                promotion.percent.toInt()
+                                            ),
                                             modifier = Modifier.padding(
                                                 horizontal = 12.dp,
                                                 vertical = 6.dp
@@ -227,7 +242,10 @@ fun ProductDetailScreen(
                                         color = MaterialTheme.colorScheme.errorContainer
                                     ) {
                                         Text(
-                                            text = "PROMO: ${promotion.label}",
+                                            text = stringResource(
+                                                R.string.promo_type_label,
+                                                promotion.label
+                                            ),
                                             modifier = Modifier.padding(
                                                 horizontal = 12.dp,
                                                 vertical = 6.dp
@@ -254,7 +272,7 @@ fun ProductDetailScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = "Stock disponible",
+                                        text = stringResource(R.string.details_stock_available_text),
                                         style = MaterialTheme.typography.bodyLarge,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -263,7 +281,10 @@ fun ProductDetailScreen(
                                         color = stockContainerColor,
                                     ) {
                                         Text(
-                                            text = if (hasStock) "${product.stock}" else "Sin Stock",
+                                            text = if (hasStock)
+                                                "${product.stock}"
+                                            else
+                                                stringResource(R.string.no_stock_available_text),
                                             modifier = Modifier.padding(
                                                 horizontal = 24.dp,
                                                 vertical = 6.dp
