@@ -24,13 +24,8 @@ object NetworkModule {
     @Provides
     @Singleton
     @Named("baseUrl")
-            /*fun provideBaseUrl() = HttpUrl.Builder()
-                .scheme("https://")
-                .host("raw.githubusercontent.com/ArisGuimera/minimarket-api/main/")
-                .build()*/
-
     fun provideBaseUrl(): String {
-        return "https://raw.githubusercontent.com/ArisGuimera/minimarket-api/main/data/"
+        return "https://raw.githubusercontent.com/jorgesanme/MiniMarketData/main/data/"
     }
 
     @Provides
