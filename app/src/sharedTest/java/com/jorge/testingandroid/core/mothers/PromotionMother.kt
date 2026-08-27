@@ -8,4 +8,6 @@ object PromotionMother {
         percent: Double = 25.0,
         discountedPrice: Double = 10.0
     ) = ProductPromotions.Percent(percent, discountedPrice)
+
+    fun buyXPayY() = ProductPromotions.BuyXPayY(3, 2, "3X2")
 }

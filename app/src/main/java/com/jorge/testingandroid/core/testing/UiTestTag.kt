@@ -44,4 +44,10 @@ object UiTestTag {
     fun cartQuantityIncrease(productId: String) = "cart_quantity_increase_$productId"
     fun cartQuantityDecrease(productId: String) = "cart_quantity_decrease_$productId"
 
+    //DetailsScreen
+    const val PRODUCT_DETAIL_LOADING = "product_detail_loading"
+    const val PRODUCT_DETAIL_ADD_TO_CART_BUTTON_NO_STOCK = "product_detail_add_to_cart_button"
+
+    const val AVAILABLE_STOCK = "available_stock"
+
 }

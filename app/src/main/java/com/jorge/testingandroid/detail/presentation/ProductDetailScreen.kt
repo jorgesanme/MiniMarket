@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -43,6 +44,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.jorge.testingandroid.R
 import com.jorge.testingandroid.core.presentation.components.MarketTopAppBar
+import com.jorge.testingandroid.core.testing.UiTestTag
+import com.jorge.testingandroid.core.testing.UiTestTag.PRODUCT_DETAIL_LOADING
 import com.jorge.testingandroid.detail.presentation.components.AddToShoppingCartButton
 import com.jorge.testingandroid.productList.domain.model.ProductPromotions
 import com.jorge.testingandroid.productList.presentation.utils.toLocalPriceAndSimbol
@@ -85,17 +88,17 @@ fun ProductDetailScreen(
         }
     }
 
-    ProductDetailScreenContent(context, uiState, snackbarHostState, onBack, productDetailViewModel)
+    ProductDetailScreenContent(context, uiState, snackbarHostState, onBack, {productDetailViewModel.addToCard()})
 
 }
 
 @Composable
 fun ProductDetailScreenContent(
-    context: Context,
+    context: Context = LocalContext.current.applicationContext,
     uiState: ProductDetailUiState,
-    snackbarHostState: SnackbarHostState,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     onBack: () -> Unit,
-    productDetailViewModel: ProductDetailViewModel,
+    onAddToCard: () -> Unit,
     scope: CoroutineScope = rememberCoroutineScope()
 ) {
     Scaffold(
@@ -110,7 +113,7 @@ fun ProductDetailScreenContent(
                 product = uiState.item?.product,
                 isLoading = uiState.isLoading,
                 addToShoppingCart = {
-                    productDetailViewModel.addToCard()
+                    onAddToCard()
                     scope.launch {
                         snackbarHostState.showSnackbar(
                             context.getString(
@@ -135,7 +138,7 @@ fun ProductDetailScreenContent(
                     contentAlignment = Alignment.Center
                 ) {
                     Column {
-                        CircularProgressIndicator()
+                        CircularProgressIndicator(modifier = Modifier.testTag(PRODUCT_DETAIL_LOADING))
                         Text(stringResource(R.string.progress_indicator_text_loading))
                     }
                 }
@@ -302,7 +305,7 @@ fun ProductDetailScreenContent(
                                             modifier = Modifier.padding(
                                                 horizontal = 24.dp,
                                                 vertical = 6.dp
-                                            ),
+                                            ).testTag(UiTestTag.AVAILABLE_STOCK),
                                             style = MaterialTheme.typography.bodyLarge,
                                             color = stockContentColor,
                                             fontWeight = FontWeight.Bold
